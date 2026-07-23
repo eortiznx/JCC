@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+en <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -477,7 +477,9 @@
     }
     .card-actions-menu button:hover{background:#f1f4f8}
     .credential-preview{max-width:620px;margin:auto;overflow:hidden;border:1px solid #d8dde3;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.12)}
-    .credential-preview-head{padding:13px 16px;color:#fff;background:linear-gradient(135deg,#174a7e,#2378c7)}
+    .credential-preview-head{display:flex;gap:12px;align-items:center;padding:13px 16px;color:#fff;background:linear-gradient(135deg,#174a7e,#2378c7)}
+    .credential-preview-brand-logo{width:92px;height:42px;padding:4px;border-radius:5px;background:#fff;object-fit:contain}
+    .credential-preview-brand-copy{min-width:0}
     .credential-preview-head strong{display:block;font-size:14px}
     .credential-preview-head small{font-size:9px;opacity:.85}
     .credential-preview-body{display:flex;gap:14px;align-items:center;padding:18px}
@@ -2061,7 +2063,30 @@
     .compliance-item > div:first-child{font-size:10px}
     .reports-generated-at{font-size:9px}
 
-    /* Segundo aumento general de lectura; el menú lateral conserva su escala */
+    #exportCardsBtn,
+    #exportCertificatesBtn{
+      width:112px;
+      height:32px;
+      padding:0 10px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 112px;
+      white-space:nowrap;
+      font-size:11px;
+    }
+
+    /* Aumento general de lectura, excluyendo menú lateral y modales */
+    .nx-topbar .nx-dropdown-title{font-size:12px}
+    .nx-topbar .nx-dropdown button,
+    .nx-topbar .nx-dropdown > a{font-size:14px}
+    .nx-topbar .nx-app-grid a{font-size:12px}
+    .nx-topbar .nx-alert-menu strong{font-size:13px}
+    .nx-topbar .nx-alert-menu small{font-size:11px}
+    .nx-topbar .nx-profile-summary strong{font-size:14px}
+    .nx-topbar .nx-profile-summary small{font-size:12px}
+    .nx-environment-label{font-size:13px}
+
     .main .page-header h1{font-size:22px}
     .main .page-header p{font-size:12px}
     .main .banner-content h2{font-size:18px}
@@ -2102,22 +2127,6 @@
     .main .bulk-issue-steps,
     .main .bulk-result{font-size:12px}
     .main .individual-holder h3{font-size:17px}
-    #exportCardsBtn{
-      width:112px;
-      height:32px;
-      padding:0 10px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      flex:0 0 112px;
-      white-space:nowrap;
-      font-size:11px;
-    }
-    .modal-header h3{font-size:20px}
-    .modal-header p{font-size:13px}
-    .modal-body,
-    .modal-footer,
-    .toast{font-size:12px}
 
   </style>
 </head>
@@ -2148,21 +2157,6 @@
         <div class="nx-app-grid">
           <a href="#tarjetas" data-view-shortcut="cards">
             <span class="nx-app-tile blue">▣</span><span>Tarjetas</span>
-          </a>
-          <a href="#notificaciones" data-view-shortcut="notifications">
-            <span class="nx-app-tile orange">●</span><span>Notificaciones</span>
-          </a>
-          <a href="#historial" data-view-shortcut="history">
-            <span class="nx-app-tile green">◷</span><span>Historial</span>
-          </a>
-          <a href="#" data-top-placeholder="Usuarios">
-            <span class="nx-app-tile gray">👤</span><span>Usuarios</span>
-          </a>
-          <a href="#reportes" data-view-shortcut="reports">
-            <span class="nx-app-tile purple">▥</span><span>Reportes</span>
-          </a>
-          <a href="#" data-top-placeholder="Configuración">
-            <span class="nx-app-tile dark">⚙</span><span>Configuración</span>
           </a>
         </div>
       </div>
@@ -2249,7 +2243,7 @@
 
       <a href="#auditoria" data-view="audit">
         <span class="menu-icon">↺</span>
-        <span class="menu-text">Auditoría</span>
+        <span class="menu-text">Auditoría API</span>
       </a>
 
       <a href="#" data-placeholder="Usuarios">
@@ -2287,14 +2281,12 @@
             </div>
             <p id="moduleDescription">Gestión de solicitudes y credenciales digitales de contadores públicos registrados.</p>
           </div>
-          <button class="btn btn-light" id="bannerNewCard">＋ Nueva tarjeta de contador</button>
         </div>
       </section>
 
       <section class="card toolbar">
         <button class="btn btn-primary btn-sm" data-action-demo="Nueva tarjeta">💳 Nueva tarjeta</button>
         <button class="btn btn-outline-primary btn-sm" data-action-demo="Emisión masiva">⬆ Emisión masiva</button>
-        <button class="btn btn-outline-secondary btn-sm" data-action-demo="Reportes">📊 Reportes</button>
       </section>
 
       <section class="card filters-card">
@@ -2472,18 +2464,6 @@
                 <input type="color" id="brandingSecondary" class="branding-color" value="#1dd384">
               </div>
               <div class="branding-field full">
-                <label for="brandingHeading">Texto de encabezado</label>
-                <input type="text" id="brandingHeading" class="control" maxlength="150" value="Junta Central De Contadores">
-              </div>
-              <div class="branding-field full">
-                <label for="brandingVerification">Mensaje en verificación pública</label>
-                <input type="text" id="brandingVerification" class="control" maxlength="255" value="Tarjeta profesional">
-              </div>
-              <div class="branding-field full">
-                <label for="brandingEmailFooter">Pie del correo de emisión</label>
-                <input type="text" id="brandingEmailFooter" class="control" maxlength="255" value="Pie del correo de emisión">
-              </div>
-              <div class="branding-field full">
                 <label for="brandingLogo">Logo (PNG/JPG/SVG, máximo 300 KB)</label>
                 <input type="file" id="brandingLogo" accept="image/png,image/jpeg,image/svg+xml" class="control">
               </div>
@@ -2649,12 +2629,12 @@
                 <td>CC 1035441227</td>
                 <td>TP 441227-T</td>
                 <td>scuencar@nexura.com</td>
-                <td><a class="btn btn-outline-primary btn-sm btn-icon" href="jccCert62BC357F36D9E976.pdf" download="jccCert62BC357F36D9E976.pdf" title="Descargar certificado" aria-label="Descargar certificado">⬇</a></td>
+                <td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td>
               </tr>
-              <tr data-document="1035441229" data-expedient="427525"><td>2</td><td>427525</td><td>Laura Martínez Gómez</td><td>CC 1035441229</td><td>TP 441229-T</td><td>laura.martinez@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="jccCert62BC357F36D9E976.pdf" download="jccCert62BC357F36D9E976.pdf" title="Descargar certificado" aria-label="Descargar certificado">⬇</a></td></tr>
-              <tr data-document="1035441228" data-expedient="427526"><td>3</td><td>427526</td><td>Andrés Felipe Ruiz</td><td>CC 1035441228</td><td>TP 441228-T</td><td>andres.ruiz@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="jccCert62BC357F36D9E976.pdf" download="jccCert62BC357F36D9E976.pdf" title="Descargar certificado" aria-label="Descargar certificado">⬇</a></td></tr>
-              <tr data-document="9014567891" data-expedient="427530"><td>4</td><td>427530</td><td>Cuencar Consultores S.A.S.</td><td>NIT 901.456.789-1</td><td>SC-001458</td><td>contacto@cuencarconsultores.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="jccCert62BC357F36D9E976.pdf" download="jccCert62BC357F36D9E976.pdf" title="Descargar certificado" aria-label="Descargar certificado">⬇</a></td></tr>
-              <tr data-document="9003257418" data-expedient="427531"><td>5</td><td>427531</td><td>Auditores del Valle Ltda.</td><td>NIT 900.325.741-8</td><td>SC-001459</td><td>contacto@auditoresdelvalle.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="jccCert62BC357F36D9E976.pdf" download="jccCert62BC357F36D9E976.pdf" title="Descargar certificado" aria-label="Descargar certificado">⬇</a></td></tr>
+              <tr data-document="1035441229" data-expedient="427525"><td>2</td><td>427525</td><td>Laura Martínez Gómez</td><td>CC 1035441229</td><td>TP 441229-T</td><td>laura.martinez@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="1035441228" data-expedient="427526"><td>3</td><td>427526</td><td>Andrés Felipe Ruiz</td><td>CC 1035441228</td><td>TP 441228-T</td><td>andres.ruiz@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="9014567891" data-expedient="427530"><td>4</td><td>427530</td><td>Cuencar Consultores S.A.S.</td><td>NIT 901.456.789-1</td><td>SC-001458</td><td>contacto@cuencarconsultores.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="9003257418" data-expedient="427531"><td>5</td><td>427531</td><td>Auditores del Valle Ltda.</td><td>NIT 900.325.741-8</td><td>SC-001459</td><td>contacto@auditoresdelvalle.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -2948,7 +2928,7 @@
           <table class="history-table">
             <thead>
               <tr>
-                <th>Código</th>
+                <th>No</th>
                 <th>Título</th>
                 <th>Canal</th>
                 <th>Audiencia</th>
@@ -3656,14 +3636,20 @@
     activeDate.setDate(activeDate.getDate()+1);
     const formatDate=date=>new Intl.DateTimeFormat("es-CO",{day:"2-digit",month:"long",year:"numeric"}).format(date);
     const qrExpiration=Math.max(5,Number(localStorage.getItem("jccQrExpirationSeconds"))||12);
+    const brandingPrimary=$("brandingPrimary").value;
+    const brandingSecondary=$("brandingSecondary").value;
+    const brandingLogo=$("brandingPreviewLogo").src||"logo (1).png";
     const body=`
-      <div class="credential-preview">
-        <div class="credential-preview-head">
-          <strong>Junta Central de Contadores</strong>
-          <small>${isCompany?"Tarjeta digital para sociedades":"Tarjeta profesional digital"}</small>
+      <div class="credential-preview" style="border-color:${brandingSecondary}">
+        <div class="credential-preview-head" style="background:${brandingPrimary};border-bottom:4px solid ${brandingSecondary}">
+          <img class="credential-preview-brand-logo" src="${escapeHtml(brandingLogo)}" alt="Logo de la credencial">
+          <div class="credential-preview-brand-copy">
+            <strong>Junta Central de Contadores</strong>
+            <small>${isCompany?"Tarjeta digital para sociedades":"Tarjeta profesional digital"}</small>
+          </div>
         </div>
         <div class="credential-preview-body">
-          <div class="credential-preview-photo">${isCompany?"🏢":"👤"}</div>
+          <div class="credential-preview-photo" style="border:2px solid ${brandingSecondary}">${isCompany?"🏢":"👤"}</div>
           <div class="credential-preview-data">
             <h4>${escapeHtml(holder)}</h4>
             <p>${isCompany?"NIT":"Identificación"}: <strong>${escapeHtml(identification)}</strong></p>
@@ -3748,7 +3734,6 @@
     $("moduleTitle").textContent=module.title;
     $("moduleBadge").textContent=module.badge;
     $("moduleDescription").textContent=module.description;
-    $("bannerNewCard").textContent="＋ "+module.newText;
     if($("moduleSummaryIcon")) $("moduleSummaryIcon").textContent=moduleName==="sociedades"?"🏢":"👥";
     if($("summaryTotal")) $("summaryTotal").textContent=module.summary.total;
     if($("summaryTotalLabel")) $("summaryTotalLabel").textContent=module.summary.totalLabel;
@@ -3823,6 +3808,12 @@
     $("certificatesRecordInfo").textContent=`${visible} certificado${visible===1?"":"s"} disponible${visible===1?"":"s"}`;
   }
 
+  document.querySelectorAll("#certificatesTableBody a[href$='.pdf']").forEach(link=>{
+    link.target="_blank";
+    link.rel="noopener";
+    link.removeAttribute("download");
+  });
+
   $("certificatesSearch").addEventListener("input",filterCertificates);
   $("exportCertificatesBtn").addEventListener("click",()=>{
     const rows=[...document.querySelectorAll("#certificatesTableBody tr")].filter(row=>row.style.display!=="none");
@@ -3865,8 +3856,6 @@
     showView("individualIssue");
     $("individualIssueIdentification").focus();
   }
-
-  $("bannerNewCard").addEventListener("click",openIndividualIssue);
 
   const toolbarNewCard=document.querySelector('.toolbar [data-action-demo="Nueva tarjeta"]');
   if(toolbarNewCard) toolbarNewCard.addEventListener("click",openIndividualIssue);
@@ -3991,11 +3980,9 @@
   function updateBrandingPreview(){
     $("brandingPreviewHeader").style.backgroundColor=$("brandingPrimary").value;
     $("brandingPreviewBadge").style.backgroundColor=$("brandingSecondary").value;
-    $("brandingPreviewHeading").textContent=$("brandingHeading").value.trim()||"Junta Central De Contadores";
-    $("brandingPreviewMessage").textContent=$("brandingVerification").value.trim()||"Tarjeta profesional";
   }
 
-  ["brandingPrimary","brandingSecondary","brandingHeading","brandingVerification"].forEach(id=>{
+  ["brandingPrimary","brandingSecondary"].forEach(id=>{
     $(id).addEventListener("input",updateBrandingPreview);
   });
 
@@ -4284,9 +4271,9 @@
     const visible=filteredNotifications.slice(start,start+historyPageSize);
 
     $("historyTableBody").innerHTML=visible.length
-      ?visible.map(item=>`
+      ?visible.map((item,index)=>`
         <tr>
-          <td><span class="code">${escapeHtml(item.code)}</span></td>
+          <td>${start+index+1}</td>
           <td><strong>${escapeHtml(item.title)}</strong></td>
           <td><span class="channel-label">${channelIcon(item.channel)} ${escapeHtml(item.channel)}</span></td>
           <td>${escapeHtml(item.audience)}</td>
@@ -4386,9 +4373,9 @@
   });
 
   $("exportHistoryBtn").addEventListener("click",()=>{
-    const headers=["Código","Título","Canal","Audiencia","Destinatarios","Fecha","Hora","Estado","Creado por","Prioridad","Mensaje"];
-    const rows=filteredNotifications.map(item=>[
-      item.code,item.title,item.channel,item.audience,item.recipients,item.date,item.time,item.status,item.createdBy,item.priority,item.message
+    const headers=["No","Título","Canal","Audiencia","Destinatarios","Fecha","Hora","Estado","Creado por","Prioridad","Mensaje"];
+    const rows=filteredNotifications.map((item,index)=>[
+      index+1,item.title,item.channel,item.audience,item.recipients,item.date,item.time,item.status,item.createdBy,item.priority,item.message
     ]);
 
     const csv=[headers,...rows]
