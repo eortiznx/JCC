@@ -350,12 +350,15 @@ en <!DOCTYPE html>
       margin-bottom:16px;
     }
 
-    .filter-grid{
+    .cards-filters-list{display:grid;gap:10px}
+    .cards-filter-row{
       display:grid;
-      grid-template-columns:minmax(180px,.8fr) minmax(240px,1.4fr) auto;
+      grid-template-columns:minmax(200px,.8fr) minmax(280px,1.4fr) auto;
       gap:10px;
       align-items:end;
     }
+    .cards-filter-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+    .cards-filter-remove{min-width:40px;padding-inline:10px}
     .cards-date-range{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:8px}
     .cards-date-range label{display:block;margin:0 0 4px;color:var(--muted);font-size:10px}
 
@@ -478,15 +481,23 @@ en <!DOCTYPE html>
       color:var(--text);background:transparent;font-size:10px;text-align:left;
     }
     .card-actions-menu button:hover{background:#f1f4f8}
-    .columns-selector-host{position:relative}
+    #cardsView .cards-table-card{overflow:visible}
+    .columns-selector-host{position:relative;flex:0 0 auto}
     .columns-selector-menu{
       position:absolute;right:0;top:calc(100% + 5px);z-index:40;
-      width:260px;max-height:360px;padding:8px;display:none;overflow:auto;
+      width:min(300px,calc(100vw - 32px));
+      max-height:min(440px,calc(100vh - 110px));
+      padding:8px;display:none;overflow-x:hidden;overflow-y:auto;
+      overscroll-behavior:contain;scrollbar-gutter:stable;
       border:1px solid var(--border);border-radius:8px;
       background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.16);
     }
     .columns-selector-menu.open{display:block}
-    .columns-selector-menu strong{display:block;padding:4px 6px 8px;font-size:11px}
+    .columns-selector-menu strong{
+      position:sticky;top:-8px;z-index:1;
+      display:block;margin:-8px -8px 3px;padding:12px 14px 9px;
+      border-bottom:1px solid var(--border);background:#fff;font-size:11px;
+    }
     .columns-selector-option{
       padding:6px;border-radius:5px;display:flex;gap:8px;align-items:center;
       color:var(--text);font-size:10px;cursor:pointer;
@@ -980,7 +991,7 @@ en <!DOCTYPE html>
 
     @media(max-width:1200px){
       .summary-grid,.history-summary{grid-template-columns:repeat(2,1fr)}
-      .filter-grid,.history-filters{grid-template-columns:repeat(2,1fr)}
+      .cards-filter-row,.history-filters{grid-template-columns:repeat(2,1fr)}
       .notification-layout{grid-template-columns:1fr}
       .branding-layout{grid-template-columns:1fr}
       .audit-filters{grid-template-columns:repeat(2,1fr)}
@@ -1001,12 +1012,16 @@ en <!DOCTYPE html>
 
     @media(max-width:620px){
       .summary-grid,.history-summary,.notification-stats{grid-template-columns:1fr}
-      .filter-grid,.history-filters{grid-template-columns:1fr}
+      .cards-filter-row,.history-filters{grid-template-columns:1fr}
       .cards-date-range{grid-template-columns:1fr}
+      .cards-filter-actions{justify-content:stretch}
+      .cards-filter-actions .btn{flex:1}
       .banner-layout{align-items:flex-start;flex-wrap:wrap}
       .table-card-head{align-items:flex-start;flex-direction:column}
       .table-head-actions{width:100%;flex-direction:column}
       .table-head-actions .control{width:100%;min-width:0}
+      .columns-selector-host,.columns-selector-host>button{width:100%}
+      .columns-selector-menu{left:0;right:auto;width:100%;max-height:55vh}
       .detail-grid{grid-template-columns:1fr}
       .individual-issue-content{margin:13px}
       .individual-issue-search,.individual-email-row{display:flex;flex-direction:column;align-items:stretch}
@@ -1647,6 +1662,14 @@ en <!DOCTYPE html>
       gap:10px;
       margin-bottom:14px!important;
     }
+    .report-scope-hidden{display:none!important}
+    #reportsView.report-type-cards .reports-kpi-grid{grid-template-columns:repeat(3,1fr)}
+    #reportsView.report-type-notifications .reports-kpi-grid{grid-template-columns:repeat(2,1fr)}
+    #reportsView.report-type-notifications .reports-dashboard-grid{grid-template-columns:1fr}
+    #reportsView.report-type-general .reports-table th:nth-child(4),
+    #reportsView.report-type-general .reports-table th:nth-child(5),
+    #reportsView.report-type-general .reports-table td:nth-child(4),
+    #reportsView.report-type-general .reports-table td:nth-child(5){display:none}
 
     .report-kpi{
       min-height:82px;
@@ -2020,6 +2043,7 @@ en <!DOCTYPE html>
       #reportsView{display:block!important;padding:0}
       .page-header{margin:0 0 14px;padding:0 0 10px}
       .reports-dashboard-grid{grid-template-columns:repeat(2,1fr)}
+      #reportsView.report-type-notifications .reports-dashboard-grid{grid-template-columns:1fr}
       .report-chart-card,.card{break-inside:avoid}
 
       .chart-track{background:#edf0f2!important}
@@ -2345,26 +2369,14 @@ en <!DOCTYPE html>
       </section>
 
       <section class="card filters-card">
-        <div class="filter-grid">
-          <div class="field">
-            <label for="cardsFilterColumn">Columna</label>
-            <select class="control" id="cardsFilterColumn">
-              <option value="">Seleccione una columna</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="cardsFilterValue" id="cardsFilterValueLabel">Valor</label>
-            <div id="cardsFilterValueHost">
-              <input class="control" id="cardsFilterValue" disabled placeholder="Seleccione una columna">
-            </div>
-          </div>
-
-          <button class="btn btn-primary" id="cardsFilterBtn">Filtrar</button>
+        <div class="cards-filters-list" id="cardsFiltersList"></div>
+        <div class="cards-filter-actions">
+          <button type="button" class="btn btn-outline-primary" id="addCardsFilterBtn">+ Añadir filtro</button>
+          <button type="button" class="btn btn-primary" id="cardsFilterBtn">Filtrar</button>
         </div>
       </section>
 
-      <section class="card table-card">
+      <section class="card table-card cards-table-card">
         <div class="table-card-head">
           <div>
             <h3 id="cardsTableTitle">Solicitudes de tarjetas para contadores</h3>
@@ -2697,6 +2709,14 @@ en <!DOCTYPE html>
         </div>
       </header>
 
+      <section class="card filters-card">
+        <div class="cards-filters-list" id="certificateFiltersList"></div>
+        <div class="cards-filter-actions">
+          <button type="button" class="btn btn-outline-primary" id="addCertificateFilterBtn">+ Añadir filtro</button>
+          <button type="button" class="btn btn-primary" id="certificateFilterBtn">Filtrar</button>
+        </div>
+      </section>
+
       <section class="card table-card" style="margin-top:18px">
         <div class="table-card-head">
           <div>
@@ -2705,28 +2725,28 @@ en <!DOCTYPE html>
           </div>
           <div class="table-head-actions">
             <button type="button" class="btn btn-outline-primary btn-sm" id="exportCertificatesBtn">⬇ Exportar CSV</button>
-            <input class="control" id="certificatesSearch" placeholder="Buscar documento o expediente...">
+            <input class="control" id="certificatesSearch" placeholder="Buscar en la tabla...">
           </div>
         </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>No</th><th>Expediente</th><th>Contador/sociedad</th><th>Documento</th><th>Tarjeta profesional</th><th>Correo</th><th>Acciones</th></tr>
+              <tr><th>Expediente</th><th>Contador/sociedad</th><th>Documento</th><th>Tarjeta profesional</th><th>Correo</th><th>Fecha generación</th><th>Acciones</th></tr>
             </thead>
             <tbody id="certificatesTableBody">
               <tr data-document="1035441227" data-expedient="427524">
-                <td>1</td>
                 <td>427524</td>
                 <td>Sebastian Cuencar Cardona</td>
                 <td>CC 1035441227</td>
                 <td>TP 441227-T</td>
                 <td>scuencar@nexura.com</td>
+                <td>2026-07-09 16:30:12</td>
                 <td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td>
               </tr>
-              <tr data-document="1035441229" data-expedient="427525"><td>2</td><td>427525</td><td>Laura Martínez Gómez</td><td>CC 1035441229</td><td>TP 441229-T</td><td>laura.martinez@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
-              <tr data-document="1035441228" data-expedient="427526"><td>3</td><td>427526</td><td>Andrés Felipe Ruiz</td><td>CC 1035441228</td><td>TP 441228-T</td><td>andres.ruiz@example.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
-              <tr data-document="9014567891" data-expedient="427530"><td>4</td><td>427530</td><td>Cuencar Consultores S.A.S.</td><td>NIT 901.456.789-1</td><td>SC-001458</td><td>contacto@cuencarconsultores.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
-              <tr data-document="9003257418" data-expedient="427531"><td>5</td><td>427531</td><td>Auditores del Valle Ltda.</td><td>NIT 900.325.741-8</td><td>SC-001459</td><td>contacto@auditoresdelvalle.com</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="1035441229" data-expedient="427525"><td>427525</td><td>Laura Martínez Gómez</td><td>CC 1035441229</td><td>TP 441229-T</td><td>laura.martinez@example.com</td><td>2026-07-08 10:15:43</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="1035441228" data-expedient="427526"><td>427526</td><td>Andrés Felipe Ruiz</td><td>CC 1035441228</td><td>TP 441228-T</td><td>andres.ruiz@example.com</td><td>2026-07-08 11:42:18</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="9014567891" data-expedient="427530"><td>427530</td><td>Cuencar Consultores S.A.S.</td><td>NIT 901.456.789-1</td><td>SC-001458</td><td>contacto@cuencarconsultores.com</td><td>2026-07-12 08:51:06</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
+              <tr data-document="9003257418" data-expedient="427531"><td>427531</td><td>Auditores del Valle Ltda.</td><td>NIT 900.325.741-8</td><td>SC-001459</td><td>contacto@auditoresdelvalle.com</td><td>2026-07-11 14:27:35</td><td><a class="btn btn-outline-primary btn-sm btn-icon" href="Certificado de vigencia y antecedentes.pdf" download="Certificado de vigencia y antecedentes.pdf" title="Certificado de vigencia y antecedentes" aria-label="Certificado de vigencia y antecedentes">⬇</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -3082,7 +3102,7 @@ en <!DOCTYPE html>
             <input class="control" type="date" id="reportTo" value="2026-07-31">
           </div>
 
-          <div class="field">
+          <div class="field" id="reportSegmentField">
             <label for="reportSegment">Segmento</label>
             <select class="control" id="reportSegment">
               <option value="all">Todos</option>
@@ -3105,7 +3125,7 @@ en <!DOCTYPE html>
       </section>
 
       <section class="reports-kpi-grid">
-        <article class="card report-kpi">
+        <article class="card report-kpi" data-report-scope="cards">
           <div class="report-kpi-icon blue">▣</div>
           <div>
             <span>Tarjetas registradas</span>
@@ -3114,7 +3134,7 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-kpi">
+        <article class="card report-kpi" data-report-scope="cards">
           <div class="report-kpi-icon green">✓</div>
           <div>
             <span>Tarjetas activas</span>
@@ -3123,7 +3143,7 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-kpi">
+        <article class="card report-kpi" data-report-scope="cards">
           <div class="report-kpi-icon yellow">◷</div>
           <div>
             <span>Tarjetas emitidas</span>
@@ -3132,27 +3152,27 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-kpi">
+        <article class="card report-kpi" data-report-scope="notifications">
           <div class="report-kpi-icon purple">●</div>
           <div>
             <span>Notificaciones registradas</span>
             <strong id="reportNotifications">8</strong>
-            <small><b class="positive">5</b> entregadas correctamente</small>
+            <small><b class="positive" id="reportNotificationsDelivered">5</b> entregadas correctamente</small>
           </div>
         </article>
 
-        <article class="card report-kpi">
+        <article class="card report-kpi" data-report-scope="notifications">
           <div class="report-kpi-icon cyan">%</div>
           <div>
             <span>Tasa de entrega</span>
             <strong id="reportDeliveryRate">62,5 %</strong>
-            <small><b class="negative">1 envío fallido</b> en el periodo</small>
+            <small><b class="negative" id="reportNotificationsFailed">1 envío fallido</b> en el periodo</small>
           </div>
         </article>
       </section>
 
       <section class="reports-dashboard-grid">
-        <article class="card report-chart-card">
+        <article class="card report-chart-card" data-report-scope="cards">
           <div class="report-card-header">
             <div>
               <h3>Tarjetas por estado</h3>
@@ -3192,7 +3212,7 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-chart-card">
+        <article class="card report-chart-card" data-report-scope="notifications">
           <div class="report-card-header">
             <div>
               <h3>Notificaciones por canal</h3>
@@ -3220,7 +3240,7 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-chart-card">
+        <article class="card report-chart-card" data-report-scope="cards">
           <div class="report-card-header">
             <div>
               <h3>Distribución por usuario</h3>
@@ -3256,8 +3276,8 @@ en <!DOCTYPE html>
       <section class="card table-card reports-table-card">
         <div class="table-card-head">
           <div>
-            <h3>Consolidado por módulo</h3>
-            <p>Resumen de resultados para el periodo seleccionado.</p>
+            <h3 id="reportsTableTitle">Consolidado por módulo</h3>
+            <p id="reportsTableSubtitle">Resumen de resultados para el periodo seleccionado.</p>
           </div>
 
           <div class="table-head-actions">
@@ -3272,13 +3292,13 @@ en <!DOCTYPE html>
                 <th>Módulo</th>
                 <th>Segmento</th>
                 <th>Total</th>
-                <th>Activos / entregados</th>
-                <th>Tarjetas emitidas</th>
+                <th id="reportsTableActiveHeader">Activos / entregados</th>
+                <th id="reportsTableMetricHeader">Tarjetas emitidas / no entregadas</th>
                 <th>Última actualización</th>
               </tr>
             </thead>
             <tbody id="reportsTableBody">
-              <tr>
+              <tr data-report-scope="cards">
                 <td><strong>Tarjetas digitales</strong></td>
                 <td>Contadores</td>
                 <td>1.248</td>
@@ -3286,7 +3306,7 @@ en <!DOCTYPE html>
                 <td>262</td>
                 <td>17/07/2026 04:35 p. m.</td>
               </tr>
-              <tr>
+              <tr data-report-scope="cards">
                 <td><strong>Tarjetas digitales</strong></td>
                 <td>Sociedades</td>
                 <td>324</td>
@@ -3294,7 +3314,7 @@ en <!DOCTYPE html>
                 <td>57</td>
                 <td>17/07/2026 04:31 p. m.</td>
               </tr>
-              <tr>
+              <tr data-report-scope="notifications">
                 <td><strong>Notificaciones</strong></td>
                 <td>Todos</td>
                 <td>8</td>
@@ -3302,7 +3322,7 @@ en <!DOCTYPE html>
                 <td>3</td>
                 <td>17/07/2026 04:29 p. m.</td>
               </tr>
-              <tr>
+              <tr data-report-scope="certificates">
                 <td><strong>Certificados</strong></td>
                 <td>Contadores</td>
                 <td>2.186</td>
@@ -3512,7 +3532,8 @@ en <!DOCTYPE html>
       ["documento","Documento"],
       ["correo","Correo"],
       ["universidad","Universidad"],
-      ["estadoContador","Estado del contador"],
+      ["estadoTarjeta","Estado tarjeta"],
+      ["estadoRegistro","Estado registro"],
       ["resolucion","Resolución"],
       ["fechaEstado","Fecha del estado"],
       ["fechaRegistro","Fecha de registro"],
@@ -3531,6 +3552,7 @@ en <!DOCTYPE html>
       ["tipoSociedad","Tipo de sociedad"],
       ["inscripcion","Inscripción"],
       ["fechaInscripcion","Fecha de inscripción"],
+      ["estadoTarjeta","Estado de la tarjeta"],
       ["estadoSociedad","Estado de la sociedad"],
       ["resolucion","Resolución"],
       ["fechaResolucion","Fecha de resolución"],
@@ -3541,9 +3563,15 @@ en <!DOCTYPE html>
   };
 
   const visibleCardColumns={
-    contadores:new Set(["tarjetaProfesional","nombreCompleto","expediente","tipo","fechaEmision","documento","correo","estadoContador"]),
-    sociedades:new Set(["expediente","razonSocial","nit","tipo","fechaEmision","inscripcion","estadoSociedad","resolucion"])
+    contadores:new Set(["tarjetaProfesional","nombreCompleto","expediente","tipo","fechaEmision","documento","correo","estadoTarjeta","estadoRegistro"]),
+    sociedades:new Set(["expediente","razonSocial","nit","tipo","fechaEmision","inscripcion","estadoTarjeta","estadoSociedad","resolucion"])
   };
+
+  function formatRegistryStatus(value){
+    return String(value||"Activo")
+      .toLocaleLowerCase("es-CO")
+      .replace(/(^|\s)\S/g,letter=>letter.toLocaleUpperCase("es-CO"));
+  }
 
   function getCardExcelRow(row,moduleName=activeCardModule){
     const index=Math.max(0,Number(row.numero)-1);
@@ -3567,7 +3595,6 @@ en <!DOCTYPE html>
         "2018-05-25 00:00:00"
       ];
       const regionalOffices=["BOGOTÁ, D.C.","BOGOTÁ, D.C.","BOGOTÁ, D.C.","MEDELLÍN","CALI","PEREIRA"];
-      const statusLabels={Activa:"ACTIVO",Emitida:"EMITIDO",Cancelada:"CANCELADO",Fallecido:"FALLECIDO"};
       const numeroTarjeta=(String(row.matricula).match(/\d+/)||[""])[0];
 
       return {
@@ -3579,7 +3606,8 @@ en <!DOCTYPE html>
         documento:row.documento,
         correo:row.correo,
         universidad:universities[index]||"UNIVERSIDAD REGISTRADA ANTE LA JCC",
-        estadoContador:statusLabels[row.tarjeta]||String(row.tarjeta).toUpperCase(),
+        estadoTarjeta:row.tarjeta,
+        estadoRegistro:formatRegistryStatus(row.estadoRegistro),
         resolucion:String(index+1).padStart(4,"0"),
         fechaEstado:`${emissionDate} 11:56:05`,
         fechaRegistro:`${emissionDate} 17:08:27`,
@@ -3591,7 +3619,6 @@ en <!DOCTYPE html>
       };
     }
 
-    const societyStatusLabels={Activa:"ACTIVO",Emitida:"ACTIVO",Cancelada:"INACTIVO",Fallecido:"INACTIVO"};
     const requestTypeCodes={"Primera vez":5,"Duplicado":6,"Modificación":7};
     const inscripcion=Number((String(row.registro).match(/\d+/g)||[""]).join(""));
     return {
@@ -3603,7 +3630,8 @@ en <!DOCTYPE html>
       tipoSociedad:"S",
       inscripcion,
       fechaInscripcion:`${emissionDate} 19:38:39`,
-      estadoSociedad:societyStatusLabels[row.tarjeta]||String(row.tarjeta).toUpperCase(),
+      estadoTarjeta:row.tarjeta,
+      estadoSociedad:formatRegistryStatus(row.estadoSociedad),
       resolucion:row.resolucion,
       fechaResolucion:`${emissionDate} 00:00:00`,
       actaJcc:61+index,
@@ -3614,6 +3642,7 @@ en <!DOCTYPE html>
 
   let activeCardModule="contadores";
   let cardsPage=1;
+  let appliedCardFilters=[];
 
   function escapeHtml(value){
     return String(value??"")
@@ -3634,99 +3663,146 @@ en <!DOCTYPE html>
     return `<span class="badge ${map[status]||"neutral"}">${escapeHtml(status)}</span>`;
   }
 
+  function registryStatusBadge(status){
+    const normalized=String(status).toUpperCase();
+    const badgeClass=normalized==="ACTIVO"?"success":normalized==="INACTIVO"?"danger":"neutral";
+    return `<span class="badge ${badgeClass}">${escapeHtml(status)}</span>`;
+  }
+
   function getFilteredCardRows(){
     const module=cardModules[activeCardModule];
     const query=$("cardsLocalSearch").value.trim().toLowerCase();
-    const column=$("cardsFilterColumn").value;
-    const isDateColumn=column.startsWith("fecha");
-    const filterControl=$("cardsFilterValue");
-    const filterValue=filterControl&&!filterControl.disabled?filterControl.value.trim().toLowerCase():"";
-    const dateFrom=$("cardsFilterDateFrom")?.value||"";
-    const dateTo=$("cardsFilterDateTo")?.value||"";
 
     return module.rows.filter(row=>{
       const excelRow=getCardExcelRow(row);
       const matchQuery=!query||[...Object.values(excelRow),row.tarjeta].some(value=>String(value).toLowerCase().includes(query));
-      let matchColumn=true;
-      if(column&&isDateColumn&&(dateFrom||dateTo)){
-        const rowDate=String(excelRow[column]??"").slice(0,10);
-        matchColumn=(!dateFrom||rowDate>=dateFrom)&&(!dateTo||rowDate<=dateTo);
-      }else if(column&&filterValue){
-        const isStatusColumn=column==="estadoContador"||column==="estadoSociedad";
-        const rowValue=String(isStatusColumn?row.tarjeta:excelRow[column]??"").toLowerCase();
-        matchColumn=isStatusColumn||column==="expediente"
-            ?rowValue===filterValue
-            :rowValue.includes(filterValue);
-      }
-      return matchQuery&&matchColumn;
+      const matchFilters=appliedCardFilters.every(filter=>{
+        if(filter.column.startsWith("fecha")){
+          const rowDate=String(excelRow[filter.column]??"").slice(0,10);
+          return (!filter.dateFrom||rowDate>=filter.dateFrom)&&(!filter.dateTo||rowDate<=filter.dateTo);
+        }
+
+        const isCardStatus=filter.column==="estadoTarjeta";
+        const isRegistryStatus=filter.column==="estadoRegistro"||filter.column==="estadoSociedad";
+        const rowValue=String(isCardStatus?row.tarjeta:excelRow[filter.column]??"").toLowerCase();
+        return isCardStatus||isRegistryStatus||filter.column==="expediente"
+          ?rowValue===filter.value
+          :rowValue.includes(filter.value);
+      });
+      return matchQuery&&matchFilters;
     });
   }
 
-  function updateCardsFilterValue(){
-    const column=$("cardsFilterColumn").value;
+  function refreshCardsFilterOptions(){
+    const rows=[...$("cardsFiltersList").querySelectorAll(".cards-filter-row")];
+    const selected=rows.map(row=>row.querySelector(".cards-filter-column").value).filter(Boolean);
+    rows.forEach(row=>{
+      const select=row.querySelector(".cards-filter-column");
+      [...select.options].forEach(option=>{
+        option.disabled=Boolean(option.value&&option.value!==select.value&&selected.includes(option.value));
+      });
+    });
+    $("addCardsFilterBtn").disabled=selected.length>=cardExcelColumns[activeCardModule].length||selected.length<rows.length;
+  }
+
+  function renderCardsFilterValue(row,column){
+    const host=row.querySelector(".cards-filter-value-host");
+    const valueLabel=row.querySelector(".cards-filter-value-label");
     const columnLabel=cardExcelColumns[activeCardModule].find(([key])=>key===column)?.[1]||"Valor";
-    $("cardsFilterValueLabel").textContent=columnLabel;
+    valueLabel.textContent=columnLabel;
 
     if(!column){
-      $("cardsFilterValueHost").innerHTML='<input class="control" id="cardsFilterValue" disabled placeholder="Seleccione una columna">';
-      return;
-    }
-
-    if(column==="estadoContador"||column==="estadoSociedad"){
-      $("cardsFilterValueHost").innerHTML=`
-        <select class="control" id="cardsFilterValue">
+      host.innerHTML='<input class="control cards-filter-value" disabled placeholder="Seleccione una columna">';
+    }else if(column==="estadoTarjeta"){
+      host.innerHTML=`
+        <select class="control cards-filter-value">
           <option value="">Seleccione un estado</option>
           <option>Activa</option>
           <option>Cancelada</option>
           <option>Fallecido</option>
           <option>Emitida</option>
         </select>`;
-      return;
-    }
-
-    if(column.startsWith("fecha")){
-      $("cardsFilterValueLabel").textContent=`Rango de ${columnLabel.toLowerCase()}`;
-      $("cardsFilterValueHost").innerHTML=`
+    }else if(column==="estadoRegistro"||column==="estadoSociedad"){
+      host.innerHTML=`
+        <select class="control cards-filter-value">
+          <option value="">Seleccione un estado</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>`;
+    }else if(column.startsWith("fecha")){
+      valueLabel.textContent=`Rango de ${columnLabel.toLowerCase()}`;
+      host.innerHTML=`
         <div class="cards-date-range">
           <div>
-            <label for="cardsFilterDateFrom">Fecha inicio</label>
-            <input class="control" type="date" id="cardsFilterDateFrom">
+            <label>Fecha inicio</label>
+            <input class="control cards-filter-date-from" type="date">
           </div>
           <div>
-            <label for="cardsFilterDateTo">Fecha fin</label>
-            <input class="control" type="date" id="cardsFilterDateTo">
+            <label>Fecha fin</label>
+            <input class="control cards-filter-date-to" type="date">
           </div>
         </div>`;
-      return;
-    }
-
-    if(column==="tipo"){
+    }else if(column==="tipo"){
       const options=activeCardModule==="sociedades"
         ?["Primera vez","Duplicado","Modificación"]
         :["Primera vez","Duplicado","Sustitución"];
-      $("cardsFilterValueHost").innerHTML=`
-        <select class="control" id="cardsFilterValue">
+      host.innerHTML=`
+        <select class="control cards-filter-value">
           <option value="">Seleccione un tipo</option>
           ${options.map(option=>`<option value="${option}">${option}</option>`).join("")}
         </select>`;
-      return;
+    }else if(column==="expediente"){
+      host.innerHTML='<input class="control cards-filter-value" type="number" min="0" step="1" placeholder="Ingrese el número de expediente">';
+    }else{
+      host.innerHTML=`<input class="control cards-filter-value" placeholder="Ingrese ${escapeHtml(columnLabel.toLowerCase())}">`;
     }
-
-    if(column==="expediente"){
-      $("cardsFilterValueHost").innerHTML='<input class="control" type="number" id="cardsFilterValue" min="0" step="1" placeholder="Ingrese el número de expediente">';
-      return;
-    }
-
-    $("cardsFilterValueHost").innerHTML=`<input class="control" id="cardsFilterValue" placeholder="Ingrese ${escapeHtml(columnLabel.toLowerCase())}">`;
   }
 
-  function populateCardsFilterColumns(){
-    $("cardsFilterColumn").innerHTML=`
-      <option value="">Seleccione una columna</option>
-      ${cardExcelColumns[activeCardModule]
-        .map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`)
-        .join("")}`;
-    updateCardsFilterValue();
+  function addCardsFilterRow(){
+    const existingRows=[...$("cardsFiltersList").querySelectorAll(".cards-filter-row")];
+    if(existingRows.some(item=>!item.querySelector(".cards-filter-column").value)){
+      showToast("Seleccione la columna del filtro actual antes de añadir otro.");
+      return;
+    }
+    const row=document.createElement("div");
+    row.className="cards-filter-row";
+    row.innerHTML=`
+      <div class="field">
+        <label>Columna</label>
+        <select class="control cards-filter-column">
+          <option value="">Seleccione una columna</option>
+          ${cardExcelColumns[activeCardModule].map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label class="cards-filter-value-label">Valor</label>
+        <div class="cards-filter-value-host"></div>
+      </div>
+      <button type="button" class="btn btn-outline-secondary cards-filter-remove" title="Eliminar filtro" aria-label="Eliminar filtro">×</button>`;
+
+    $("cardsFiltersList").appendChild(row);
+    renderCardsFilterValue(row,"");
+    row.querySelector(".cards-filter-column").addEventListener("change",event=>{
+      renderCardsFilterValue(row,event.target.value);
+      refreshCardsFilterOptions();
+    });
+    row.querySelector(".cards-filter-remove").addEventListener("click",()=>{
+      const rows=$("cardsFiltersList").querySelectorAll(".cards-filter-row");
+      if(rows.length===1){
+        row.querySelector(".cards-filter-column").value="";
+        renderCardsFilterValue(row,"");
+      }else{
+        row.remove();
+      }
+      refreshCardsFilterOptions();
+    });
+    refreshCardsFilterOptions();
+  }
+
+  function resetCardsFilterBuilder(){
+    appliedCardFilters=[];
+    $("cardsFiltersList").innerHTML="";
+    addCardsFilterRow();
   }
 
   function getVisibleCardColumns(){
@@ -3787,7 +3863,8 @@ en <!DOCTYPE html>
       $("cardsTableBody").innerHTML=visible.map(row=>{
         const excelRow=getCardExcelRow(row);
         const cells=visibleColumns.map(([key])=>{
-          if(key==="estadoContador"||key==="estadoSociedad")return `<td>${cardStatusBadge(row.tarjeta)}</td>`;
+          if(key==="estadoTarjeta")return `<td>${cardStatusBadge(row.tarjeta)}</td>`;
+          if(key==="estadoRegistro"||key==="estadoSociedad")return `<td>${registryStatusBadge(excelRow[key])}</td>`;
           return `<td>${escapeHtml(excelRow[key])}</td>`;
         }).join("");
 
@@ -4019,7 +4096,40 @@ en <!DOCTYPE html>
     const opening=!menu.classList.contains("open");
     menu.classList.toggle("open",opening);
     $("cardsColumnsToggle").setAttribute("aria-expanded",String(opening));
+    if(opening)positionCardsColumnsMenu();
   });
+
+  function positionCardsColumnsMenu(){
+    const menu=$("cardsColumnsMenu");
+    if(!menu.classList.contains("open"))return;
+    const trigger=$("cardsColumnsToggle").getBoundingClientRect();
+    const margin=12;
+    const gap=6;
+    const viewportWidth=document.documentElement.clientWidth;
+    const viewportHeight=document.documentElement.clientHeight;
+    const width=viewportWidth<=620
+      ?viewportWidth-(margin*2)
+      :Math.min(300,viewportWidth-(margin*2));
+    const spaceBelow=viewportHeight-trigger.bottom-margin-gap;
+    const spaceAbove=trigger.top-margin-gap;
+    const openAbove=spaceBelow<240&&spaceAbove>spaceBelow;
+    const available=Math.max(140,Math.min(440,openAbove?spaceAbove:spaceBelow));
+    const left=viewportWidth<=620
+      ?margin
+      :Math.min(Math.max(margin,trigger.right-width),viewportWidth-width-margin);
+
+    menu.style.position="fixed";
+    menu.style.width=`${width}px`;
+    menu.style.maxHeight=`${available}px`;
+    menu.style.left=`${left}px`;
+    menu.style.right="auto";
+    menu.style.top=openAbove
+      ?`${Math.max(margin,trigger.top-gap-available)}px`
+      :`${trigger.bottom+gap}px`;
+  }
+
+  window.addEventListener("resize",positionCardsColumnsMenu);
+  window.addEventListener("scroll",positionCardsColumnsMenu,true);
 
   function activateCardModule(moduleName){
     activeCardModule=moduleName;
@@ -4044,7 +4154,7 @@ en <!DOCTYPE html>
     $("cardsTableTitle").textContent=module.tableTitle;
     $("cardsTableSubtitle").textContent=module.tableSubtitle;
     $("cardsLocalSearch").value="";
-    populateCardsFilterColumns();
+    resetCardsFilterBuilder();
     renderCardsColumnSelector();
     $("cardsColumnsMenu").classList.remove("open");
     $("cardsColumnsToggle").setAttribute("aria-expanded","false");
@@ -4055,17 +4165,45 @@ en <!DOCTYPE html>
     button.addEventListener("click",()=>activateCardModule(button.dataset.module));
   });
 
-  $("cardsFilterColumn").addEventListener("change",updateCardsFilterValue);
+  $("addCardsFilterBtn").addEventListener("click",addCardsFilterRow);
 
   $("cardsFilterBtn").addEventListener("click",()=>{
-    const dateFrom=$("cardsFilterDateFrom")?.value||"";
-    const dateTo=$("cardsFilterDateTo")?.value||"";
-    if(dateFrom&&dateTo&&dateFrom>dateTo){
-      showToast("La fecha de inicio no puede ser posterior a la fecha de fin.");
-      return;
+    const filters=[];
+    const usedColumns=new Set();
+    for(const row of $("cardsFiltersList").querySelectorAll(".cards-filter-row")){
+      const column=row.querySelector(".cards-filter-column").value;
+      if(!column)continue;
+      if(usedColumns.has(column)){
+        showToast("No puede repetir columnas en los filtros.");
+        return;
+      }
+      usedColumns.add(column);
+
+      if(column.startsWith("fecha")){
+        const dateFrom=row.querySelector(".cards-filter-date-from").value;
+        const dateTo=row.querySelector(".cards-filter-date-to").value;
+        if(!dateFrom||!dateTo){
+          showToast("Complete la fecha de inicio y la fecha de fin.");
+          return;
+        }
+        if(dateFrom>dateTo){
+          showToast("La fecha de inicio no puede ser posterior a la fecha de fin.");
+          return;
+        }
+        filters.push({column,dateFrom,dateTo});
+      }else{
+        const value=row.querySelector(".cards-filter-value").value.trim().toLowerCase();
+        if(!value){
+          showToast("Complete el valor de cada filtro añadido.");
+          return;
+        }
+        filters.push({column,value});
+      }
     }
+    appliedCardFilters=filters;
     cardsPage=1;
     renderCardsTable();
+    showToast(filters.length?`${filters.length} filtro${filters.length===1?"":"s"} aplicado${filters.length===1?"":"s"}.`:"Filtros retirados.");
   });
 
   $("cardsLocalSearch").addEventListener("input",()=>{
@@ -4105,17 +4243,126 @@ en <!DOCTYPE html>
     showToast(`${rows.length} registros exportados.`);
   });
 
+  const certificateColumns=[
+    ["expediente","Expediente"],
+    ["titular","Contador/sociedad"],
+    ["documento","Documento"],
+    ["tarjetaProfesional","Tarjeta profesional"],
+    ["correo","Correo"],
+    ["fechaGeneracion","Fecha generación"]
+  ];
+  let appliedCertificateFilters=[];
+
+  function getCertificateRowData(row){
+    const values=[...row.cells].slice(0,-1).map(cell=>cell.textContent.trim());
+    return Object.fromEntries(certificateColumns.map(([key],index)=>[key,values[index]||""]));
+  }
+
   function filterCertificates(){
-    const query=$("certificatesSearch").value.toLowerCase().replace(/[^a-z0-9]/g,"");
+    const query=$("certificatesSearch").value.trim().toLowerCase();
     const rows=[...document.querySelectorAll("#certificatesTableBody tr")];
     let visible=0;
     rows.forEach(row=>{
-      const searchable=(row.dataset.document+row.dataset.expedient).toLowerCase();
-      const match=!query||searchable.includes(query);
+      const data=getCertificateRowData(row);
+      const matchQuery=!query||Object.values(data).some(value=>String(value).toLowerCase().includes(query));
+      const matchFilters=appliedCertificateFilters.every(filter=>{
+        const rowValue=String(data[filter.column]??"").toLowerCase();
+        if(filter.column==="fechaGeneracion"){
+          const rowDate=rowValue.slice(0,10);
+          return rowDate>=filter.dateFrom&&rowDate<=filter.dateTo;
+        }
+        return filter.column==="expediente"
+          ?rowValue===filter.value
+          :rowValue.includes(filter.value);
+      });
+      const match=matchQuery&&matchFilters;
       row.style.display=match?"":"none";
       if(match)visible++;
     });
     $("certificatesRecordInfo").textContent=`${visible} certificado${visible===1?"":"s"} disponible${visible===1?"":"s"}`;
+  }
+
+  function refreshCertificateFilterOptions(){
+    const rows=[...$("certificateFiltersList").querySelectorAll(".cards-filter-row")];
+    const selected=rows.map(row=>row.querySelector(".certificate-filter-column").value).filter(Boolean);
+    rows.forEach(row=>{
+      const select=row.querySelector(".certificate-filter-column");
+      [...select.options].forEach(option=>{
+        option.disabled=Boolean(option.value&&option.value!==select.value&&selected.includes(option.value));
+      });
+    });
+    $("addCertificateFilterBtn").disabled=selected.length>=certificateColumns.length||selected.length<rows.length;
+  }
+
+  function renderCertificateFilterValue(row,column){
+    const host=row.querySelector(".certificate-filter-value-host");
+    const label=row.querySelector(".certificate-filter-value-label");
+    const columnLabel=certificateColumns.find(([key])=>key===column)?.[1]||"Valor";
+    label.textContent=columnLabel;
+
+    if(!column){
+      host.innerHTML='<input class="control certificate-filter-value" disabled placeholder="Seleccione una columna">';
+    }else if(column==="fechaGeneracion"){
+      label.textContent="Rango de fecha generación";
+      host.innerHTML=`
+        <div class="cards-date-range">
+          <div><label>Fecha inicio</label><input class="control certificate-filter-date-from" type="date"></div>
+          <div><label>Fecha fin</label><input class="control certificate-filter-date-to" type="date"></div>
+        </div>`;
+    }else if(column==="expediente"){
+      host.innerHTML=`<input class="control certificate-filter-value" type="number" min="0" step="1" placeholder="Ingrese ${escapeHtml(columnLabel.toLowerCase())}">`;
+    }else{
+      host.innerHTML=`<input class="control certificate-filter-value" placeholder="Ingrese ${escapeHtml(columnLabel.toLowerCase())}">`;
+    }
+  }
+
+  function addCertificateFilterRow(){
+    const existingRows=[...$("certificateFiltersList").querySelectorAll(".cards-filter-row")];
+    if(existingRows.some(item=>!item.querySelector(".certificate-filter-column").value)){
+      showToast("Seleccione la columna del filtro actual antes de añadir otro.");
+      return;
+    }
+
+    const row=document.createElement("div");
+    row.className="cards-filter-row";
+    row.innerHTML=`
+      <div class="field">
+        <label>Columna</label>
+        <select class="control certificate-filter-column">
+          <option value="">Seleccione una columna</option>
+          ${certificateColumns.map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label class="certificate-filter-value-label">Valor</label>
+        <div class="certificate-filter-value-host"></div>
+      </div>
+      <button type="button" class="btn btn-outline-secondary cards-filter-remove" title="Eliminar filtro" aria-label="Eliminar filtro">×</button>`;
+
+    $("certificateFiltersList").appendChild(row);
+    renderCertificateFilterValue(row,"");
+    row.querySelector(".certificate-filter-column").addEventListener("change",event=>{
+      renderCertificateFilterValue(row,event.target.value);
+      refreshCertificateFilterOptions();
+    });
+    row.querySelector(".cards-filter-remove").addEventListener("click",()=>{
+      const rows=$("certificateFiltersList").querySelectorAll(".cards-filter-row");
+      if(rows.length===1){
+        row.querySelector(".certificate-filter-column").value="";
+        renderCertificateFilterValue(row,"");
+      }else{
+        row.remove();
+      }
+      refreshCertificateFilterOptions();
+    });
+    refreshCertificateFilterOptions();
+  }
+
+  function resetCertificateFilterBuilder(){
+    appliedCertificateFilters=[];
+    $("certificateFiltersList").innerHTML="";
+    addCertificateFilterRow();
+    filterCertificates();
   }
 
   document.querySelectorAll("#certificatesTableBody a[href$='.pdf']").forEach(link=>{
@@ -4124,6 +4371,44 @@ en <!DOCTYPE html>
     link.removeAttribute("download");
   });
 
+  $("addCertificateFilterBtn").addEventListener("click",addCertificateFilterRow);
+  $("certificateFilterBtn").addEventListener("click",()=>{
+    const filters=[];
+    const usedColumns=new Set();
+    for(const row of $("certificateFiltersList").querySelectorAll(".cards-filter-row")){
+      const column=row.querySelector(".certificate-filter-column").value;
+      if(!column)continue;
+      if(usedColumns.has(column)){
+        showToast("No puede repetir columnas en los filtros.");
+        return;
+      }
+      usedColumns.add(column);
+
+      if(column==="fechaGeneracion"){
+        const dateFrom=row.querySelector(".certificate-filter-date-from").value;
+        const dateTo=row.querySelector(".certificate-filter-date-to").value;
+        if(!dateFrom||!dateTo){
+          showToast("Complete la fecha de inicio y la fecha de fin.");
+          return;
+        }
+        if(dateFrom>dateTo){
+          showToast("La fecha de inicio no puede ser posterior a la fecha de fin.");
+          return;
+        }
+        filters.push({column,dateFrom,dateTo});
+      }else{
+        const value=row.querySelector(".certificate-filter-value").value.trim().toLowerCase();
+        if(!value){
+          showToast("Complete el valor de cada filtro añadido.");
+          return;
+        }
+        filters.push({column,value});
+      }
+    }
+    appliedCertificateFilters=filters;
+    filterCertificates();
+    showToast(filters.length?`${filters.length} filtro${filters.length===1?"":"s"} aplicado${filters.length===1?"":"s"}.`:"Filtros retirados.");
+  });
   $("certificatesSearch").addEventListener("input",filterCertificates);
   $("exportCertificatesBtn").addEventListener("click",()=>{
     const rows=[...document.querySelectorAll("#certificatesTableBody tr")].filter(row=>row.style.display!=="none");
@@ -4131,11 +4416,13 @@ en <!DOCTYPE html>
       showToast("No hay certificados para exportar con el filtro actual.");
       return;
     }
-    const headers=["No","Expediente","Contador/sociedad","Documento","Tarjeta profesional","Correo"];
     const csvValue=value=>`"${String(value).replaceAll('"','""')}"`;
     const csv=[
-      headers.map(csvValue).join(";"),
-      ...rows.map(row=>[...row.cells].slice(0,-1).map(cell=>csvValue(cell.textContent.trim())).join(";"))
+      certificateColumns.map(([,label])=>csvValue(label)).join(";"),
+      ...rows.map(row=>{
+        const data=getCertificateRowData(row);
+        return certificateColumns.map(([key])=>csvValue(data[key])).join(";");
+      })
     ].join("\r\n");
     const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob);
@@ -4148,6 +4435,7 @@ en <!DOCTYPE html>
     URL.revokeObjectURL(url);
     showToast(`${rows.length} certificados exportados.`);
   });
+  resetCertificateFilterBuilder();
 
   function openIndividualIssue(){
     const isCompany=activeCardModule==="sociedades";
@@ -4700,10 +4988,10 @@ en <!DOCTYPE html>
 
   /* Reportes */
   const reportRows = [
-    ["Tarjetas digitales","Contadores",1248,986,262,"17/07/2026 04:35 p. m."],
-    ["Tarjetas digitales","Sociedades",324,267,57,"17/07/2026 04:31 p. m."],
-    ["Notificaciones","Todos",8,5,3,"17/07/2026 04:29 p. m."],
-    ["Certificados","Contadores",2186,2151,35,"17/07/2026 04:18 p. m."]
+    {scope:"cards",values:["Tarjetas digitales","Contadores",1248,986,262,"17/07/2026 04:35 p. m."]},
+    {scope:"cards",values:["Tarjetas digitales","Sociedades",324,267,57,"17/07/2026 04:31 p. m."]},
+    {scope:"notifications",values:["Notificaciones","Todos",8,5,3,"17/07/2026 04:29 p. m."]},
+    {scope:"certificates",values:["Certificados","Contadores",2186,2151,35,"17/07/2026 04:18 p. m."]}
   ];
 
   function formatReportDate(dateValue){
@@ -4735,9 +5023,30 @@ en <!DOCTYPE html>
     };
 
     field.hidden=type==="general";
+    $("reportSegmentField").hidden=type==="notifications";
     status.innerHTML=(options[type]||[]).map(([value,label])=>
       `<option value="${value}">${label}</option>`
     ).join("");
+    updateReportVisibility(type);
+  }
+
+  function updateReportVisibility(type){
+    $("reportsView").classList.remove("report-type-general","report-type-cards","report-type-notifications");
+    $("reportsView").classList.add(`report-type-${type}`);
+    document.querySelectorAll("#reportsView [data-report-scope]:not(#reportsTableBody tr)").forEach(element=>{
+      element.classList.toggle("report-scope-hidden",type!=="general"&&element.dataset.reportScope!==type);
+    });
+
+    const tableCopy={
+      general:["Consolidado por módulo","Resumen de resultados para el periodo seleccionado.","Activos / entregados","Tarjetas emitidas / no entregadas"],
+      cards:["Consolidado de tarjetas digitales","Resultados de tarjetas para el periodo seleccionado.","Tarjetas activas","Tarjetas emitidas"],
+      notifications:["Consolidado de notificaciones","Resultados de notificaciones para el periodo seleccionado.","Entregadas","No entregadas"]
+    }[type];
+    $("reportsTableTitle").textContent=tableCopy[0];
+    $("reportsTableSubtitle").textContent=tableCopy[1];
+    $("reportsTableActiveHeader").textContent=tableCopy[2];
+    $("reportsTableMetricHeader").textContent=tableCopy[3];
+    filterReportsTable();
   }
 
   function applyReportFilters(){
@@ -4770,11 +5079,17 @@ en <!DOCTYPE html>
     const {total,active,issued}=selectedCards;
     const activeRate=total?(active/total)*100:0;
     const issuedRate=total?(issued/total)*100:0;
-    const notificationTotals={all:8,entregada:5,programada:1,fallida:1};
-    const registeredNotifications=type==="notifications"
-      ?(notificationTotals[status]??notificationTotals.all)
+    const notificationTotals={
+      all:{total:8,delivered:5,failed:1},
+      entregada:{total:5,delivered:5,failed:0},
+      programada:{total:1,delivered:0,failed:0},
+      fallida:{total:1,delivered:0,failed:1}
+    };
+    const selectedNotifications=type==="notifications"
+      ?(notificationTotals[status]||notificationTotals.all)
       :notificationTotals.all;
-    const delivered=Math.max(0,Math.round(registeredNotifications*.625));
+    const registeredNotifications=selectedNotifications.total;
+    const delivered=selectedNotifications.delivered;
     const rate=registeredNotifications?((delivered/registeredNotifications)*100):0;
 
     $("reportCardsTotal").textContent=total.toLocaleString("es-CO");
@@ -4783,6 +5098,8 @@ en <!DOCTYPE html>
     $("reportCardsActiveRate").textContent=activeRate.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
     $("reportCardsIssuedRate").textContent=issuedRate.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
     $("reportNotifications").textContent=registeredNotifications.toLocaleString("es-CO");
+    $("reportNotificationsDelivered").textContent=delivered.toLocaleString("es-CO");
+    $("reportNotificationsFailed").textContent=`${selectedNotifications.failed.toLocaleString("es-CO")} envío${selectedNotifications.failed===1?"":"s"} fallido${selectedNotifications.failed===1?"":"s"}`;
     $("reportDeliveryRate").textContent=rate.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
 
     const statusRows=$("cardsStatusChart").querySelectorAll(".horizontal-chart-row");
@@ -4798,16 +5115,24 @@ en <!DOCTYPE html>
       dateStyle:"short",timeStyle:"short"
     }).format(now);
 
+    updateReportVisibility(type);
     showToast("Reporte actualizado correctamente.");
   }
 
   function filterReportsTable(){
+    const type=$("reportType").value;
+    const segment=$("reportSegment").value;
     const query=$("reportTableSearch").value.trim().toLowerCase();
     const rows=Array.from($("reportsTableBody").querySelectorAll("tr"));
     let visible=0;
 
     rows.forEach(row=>{
-      const match=!query||row.textContent.toLowerCase().includes(query);
+      const matchScope=type==="general"||row.dataset.reportScope===type;
+      const rowSegment=row.cells[1]?.textContent.trim().toLowerCase();
+      const matchSegment=type!=="cards"||segment==="all"||
+        (segment==="accountants"&&rowSegment==="contadores")||
+        (segment==="companies"&&rowSegment==="sociedades");
+      const match=matchScope&&matchSegment&&(!query||row.textContent.toLowerCase().includes(query));
       row.style.display=match?"":"none";
       if(match)visible++;
     });
@@ -4816,8 +5141,20 @@ en <!DOCTYPE html>
   }
 
   function exportReportsCSV(){
+    const type=$("reportType").value;
+    const segment=$("reportSegment").value;
     const headers=["Módulo","Segmento","Total","Activos o entregados","Tarjetas emitidas","Última actualización"];
-    const csv=[headers,...reportRows]
+    const exportRows=reportRows.filter(row=>{
+      if(type!=="general"&&row.scope!==type)return false;
+      if(type!=="cards"||segment==="all")return true;
+      return segment==="accountants"?row.values[1]==="Contadores":row.values[1]==="Sociedades";
+    }).map(row=>row.values);
+    const exportHeaders=[...headers];
+    exportHeaders[3]=type==="notifications"?"Entregadas":type==="cards"?"Tarjetas activas":"Activos / entregados";
+    exportHeaders[4]=type==="notifications"?"No entregadas":type==="cards"?"Tarjetas emitidas":"Tarjetas emitidas / no entregadas";
+    const selectedIndexes=type==="general"?[0,1,2,5]:[0,1,2,3,4,5];
+    const csv=[exportHeaders,...exportRows]
+      .map(row=>selectedIndexes.map(index=>row[index]))
       .map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(","))
       .join("\n");
 
@@ -4825,7 +5162,7 @@ en <!DOCTYPE html>
     const url=URL.createObjectURL(blob);
     const link=document.createElement("a");
     link.href=url;
-    link.download="reporte_general_jcc.csv";
+    link.download=`reporte_${type}_jcc.csv`;
     link.click();
     URL.revokeObjectURL(url);
     showToast("Reporte CSV generado.");
