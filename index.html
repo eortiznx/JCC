@@ -352,10 +352,12 @@ en <!DOCTYPE html>
 
     .filter-grid{
       display:grid;
-      grid-template-columns:repeat(2,1fr) repeat(2,.8fr) 1.35fr auto;
+      grid-template-columns:minmax(180px,.8fr) minmax(240px,1.4fr) auto;
       gap:10px;
       align-items:end;
     }
+    .cards-date-range{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:8px}
+    .cards-date-range label{display:block;margin:0 0 4px;color:var(--muted);font-size:10px}
 
     .field label{
       display:block;
@@ -476,6 +478,21 @@ en <!DOCTYPE html>
       color:var(--text);background:transparent;font-size:10px;text-align:left;
     }
     .card-actions-menu button:hover{background:#f1f4f8}
+    .columns-selector-host{position:relative}
+    .columns-selector-menu{
+      position:absolute;right:0;top:calc(100% + 5px);z-index:40;
+      width:260px;max-height:360px;padding:8px;display:none;overflow:auto;
+      border:1px solid var(--border);border-radius:8px;
+      background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.16);
+    }
+    .columns-selector-menu.open{display:block}
+    .columns-selector-menu strong{display:block;padding:4px 6px 8px;font-size:11px}
+    .columns-selector-option{
+      padding:6px;border-radius:5px;display:flex;gap:8px;align-items:center;
+      color:var(--text);font-size:10px;cursor:pointer;
+    }
+    .columns-selector-option:hover{background:#f1f4f8}
+    .columns-selector-option input{margin:0}
     .credential-preview{max-width:620px;margin:auto;overflow:hidden;border:1px solid #d8dde3;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.12)}
     .credential-preview-head{display:flex;gap:12px;align-items:center;padding:13px 16px;color:#fff;background:linear-gradient(135deg,#174a7e,#2378c7)}
     .credential-preview-brand-logo{width:92px;height:42px;padding:4px;border-radius:5px;background:#fff;object-fit:contain}
@@ -501,6 +518,29 @@ en <!DOCTYPE html>
     .credential-timeline li:last-child,.credential-readings li:last-child{padding-bottom:0}
     .credential-timeline li::before,.credential-readings li::before{content:"";position:absolute;left:0;top:4px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
     .credential-timeline strong,.credential-readings strong{display:block;color:var(--text);font-size:10px}
+    .credential-export-actions{display:flex;justify-content:flex-end;padding:0 18px 18px}
+    .card-history-content{margin:18px 22px}
+    .card-history-person{display:grid;grid-template-columns:auto 1fr;gap:15px;align-items:center;padding:16px}
+    .card-history-avatar{width:68px;height:76px;display:grid;place-items:center;border-radius:8px;background:#e9edf2;color:#6c757d;font-size:30px}
+    .card-history-person h3{margin:0 0 7px;font-size:15px}
+    .card-history-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+    .card-history-sections{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .card-history-sections .credential-history-card{background:#fff}
+
+    @media print{
+      body.credential-printing *{visibility:hidden!important}
+      body.credential-printing #detailModal,
+      body.credential-printing #detailModalBody,
+      body.credential-printing .credential-preview,
+      body.credential-printing .credential-preview *{visibility:visible!important}
+      body.credential-printing #detailModal{position:absolute;inset:0;display:block;background:#fff}
+      body.credential-printing .modal-card{width:100%;max-width:none;max-height:none;margin:0;overflow:visible;border:0;box-shadow:none}
+      body.credential-printing .modal-header,
+      body.credential-printing .modal-footer,
+      body.credential-printing .credential-export-actions{display:none!important}
+      body.credential-printing .modal-body{padding:0}
+      body.credential-printing .credential-preview{max-width:700px;margin:0 auto;border:1px solid #d8dde3;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
 
     .table-footer{
       display:flex;
@@ -717,25 +757,14 @@ en <!DOCTYPE html>
     .push-preview strong{display:block;margin:6px 0 4px;font-size:12px}
     .push-preview p{margin:0;font-size:10px;line-height:1.4}
 
-    .web-preview{
-      display:flex;
-      gap:10px;
-      padding:13px;
-      border:1px solid var(--border);
-      border-radius:12px;
-    }
-    .web-preview h4{margin:0;font-size:12px}
-    .web-preview p{margin:6px 0 10px;color:#4d5870;font-size:10px;line-height:1.4}
-    .megaphone{
-      width:38px;
-      height:38px;
-      flex:0 0 38px;
-      border-radius:50%;
-      display:grid;
-      place-items:center;
-      background:#fff1cf;
-    }
-
+    .in-app-phone{min-height:330px;padding:38px 12px 14px;background:#eef2f6}
+    .in-app-screen{position:absolute;inset:31px 0 0;padding:15px;background:#f5f7fa}
+    .in-app-screen::before{content:"JCC Tarjeta Digital";display:block;padding:10px;margin:-15px -15px 18px;color:#fff;background:var(--primary);font-size:11px;font-weight:700}
+    .in-app-backdrop{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:rgba(22,31,43,.42)}
+    .in-app-modal{width:100%;padding:17px;border-radius:13px;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center}
+    .in-app-modal-icon{width:40px;height:40px;margin:0 auto 9px;display:grid;place-items:center;border-radius:50%;background:#fff3d7;font-size:20px}
+    .in-app-modal h4{margin:0;font-size:13px}
+    .in-app-modal p{margin:7px 0 12px;color:#4d5870;font-size:10px;line-height:1.45}
     .form-actions{
       display:flex;
       justify-content:flex-end;
@@ -973,6 +1002,7 @@ en <!DOCTYPE html>
     @media(max-width:620px){
       .summary-grid,.history-summary,.notification-stats{grid-template-columns:1fr}
       .filter-grid,.history-filters{grid-template-columns:1fr}
+      .cards-date-range{grid-template-columns:1fr}
       .banner-layout{align-items:flex-start;flex-wrap:wrap}
       .table-card-head{align-items:flex-start;flex-direction:column}
       .table-head-actions{width:100%;flex-direction:column}
@@ -989,6 +1019,8 @@ en <!DOCTYPE html>
       .audit-filters,.audit-detail-grid{grid-template-columns:1fr}
       .credential-qr-section{align-items:flex-start;flex-direction:column}
       .credential-history-grid{grid-template-columns:1fr}
+      .card-history-content{margin:13px}
+      .card-history-sections{grid-template-columns:1fr}
       .table-footer{align-items:flex-start;flex-direction:column}
     }
   
@@ -1967,6 +1999,14 @@ en <!DOCTYPE html>
     }
 
     @media print{
+      html,
+      body,
+      #reportsView,
+      #reportsView *{
+        -webkit-print-color-adjust:exact!important;
+        print-color-adjust:exact!important;
+      }
+
       .nx-topbar,
       .sidebar,
       .nx-environment-label,
@@ -1981,6 +2021,25 @@ en <!DOCTYPE html>
       .page-header{margin:0 0 14px;padding:0 0 10px}
       .reports-dashboard-grid{grid-template-columns:repeat(2,1fr)}
       .report-chart-card,.card{break-inside:avoid}
+
+      .chart-track{background:#edf0f2!important}
+      .chart-fill.active,.legend.active{background:#198754!important}
+      .chart-fill.cancelled,.legend.cancelled{background:#dc3545!important}
+      .chart-fill.deceased,.legend.deceased{background:#5f6368!important}
+      .chart-fill.issued,.legend.issued{background:#0d6efd!important}
+      .vertical-track{background:#f0f2f4!important}
+      .vertical-fill.push{background:#0d6efd!important}
+      .vertical-fill.standard{background:#f0ad4e!important}
+      .vertical-fill.internal{background:#7647c8!important}
+      .report-donut{background:conic-gradient(#0d6efd 0 79.4%,#34a853 79.4% 100%)!important}
+      .report-donut:after{background:#fff!important}
+      .donut-legend .legend.accountants{background:#0d6efd!important}
+      .donut-legend .legend.companies{background:#34a853!important}
+      .report-kpi-icon.blue{background:#e6efff!important;color:#0d6efd!important}
+      .report-kpi-icon.green{background:#e7f7ef!important;color:#198754!important}
+      .report-kpi-icon.yellow{background:#fff4d8!important;color:#a76a00!important}
+      .report-kpi-icon.purple{background:#f0e8ff!important;color:#7647c8!important}
+      .report-kpi-icon.cyan{background:#e6f8fc!important;color:#087b96!important}
     }
 
   
@@ -2246,10 +2305,6 @@ en <!DOCTYPE html>
         <span class="menu-text">Auditoría API</span>
       </a>
 
-      <a href="#" data-placeholder="Usuarios">
-        <span class="menu-icon">♙</span>
-        <span class="menu-text">Usuarios</span>
-      </a>
     </nav>
 
     <div class="profile">
@@ -2292,32 +2347,20 @@ en <!DOCTYPE html>
       <section class="card filters-card">
         <div class="filter-grid">
           <div class="field">
-            <label for="cardStatus">Estado tarjeta</label>
-            <select class="control" id="cardStatus">
-              <option value="">Todos</option>
-              <option>Activa</option>
-              <option>Cancelada</option>
-              <option>Fallecido</option>
-              <option>Emitida</option>
+            <label for="cardsFilterColumn">Columna</label>
+            <select class="control" id="cardsFilterColumn">
+              <option value="">Seleccione una columna</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="cardsDateFrom">Desde</label>
-            <input class="control" type="date" id="cardsDateFrom">
+            <label for="cardsFilterValue" id="cardsFilterValueLabel">Valor</label>
+            <div id="cardsFilterValueHost">
+              <input class="control" id="cardsFilterValue" disabled placeholder="Seleccione una columna">
+            </div>
           </div>
 
-          <div class="field">
-            <label for="cardsDateTo">Hasta</label>
-            <input class="control" type="date" id="cardsDateTo">
-          </div>
-
-          <div class="field">
-            <label for="cardsSearch" id="cardsSearchLabel">Documento o tarjeta profesional</label>
-            <input class="control" id="cardsSearch" placeholder="CC, nombre o tarjeta profesional">
-          </div>
-
-          <button class="btn btn-primary" id="cardsFilterBtn">🔎 Filtrar</button>
+          <button class="btn btn-primary" id="cardsFilterBtn">Filtrar</button>
         </div>
       </section>
 
@@ -2329,6 +2372,10 @@ en <!DOCTYPE html>
           </div>
 
           <div class="table-head-actions">
+            <div class="columns-selector-host">
+              <button type="button" class="btn btn-outline-secondary" id="cardsColumnsToggle" aria-haspopup="true" aria-expanded="false">☷ Columnas</button>
+              <div class="columns-selector-menu" id="cardsColumnsMenu"></div>
+            </div>
             <button type="button" class="btn btn-outline-primary" id="exportCardsBtn">⬇ Exportar CSV</button>
             <input class="control" id="cardsLocalSearch" placeholder="Buscar en la tabla...">
             <select class="control" id="cardsPageSize" style="min-width:130px">
@@ -2355,6 +2402,51 @@ en <!DOCTYPE html>
 
     <!-- VISTA CREAR NOTIFICACIÓN -->
     <!-- VISTA NUEVA TARJETA - EMISION INDIVIDUAL -->
+    <!-- VISTA HISTORIAL DE TARJETA -->
+    <section id="cardHistoryView" class="view">
+      <header class="page-header">
+        <div>
+          <h1>Historial de tarjeta</h1>
+          <p id="cardHistorySubtitle">Estados y verificaciones públicas de la credencial.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline-secondary" id="cardHistoryBack">← Volver</button>
+        </div>
+      </header>
+
+      <div class="card-history-content">
+        <section class="card">
+          <div class="card-history-person">
+            <div class="card-history-avatar" id="cardHistoryAvatar">👤</div>
+            <div>
+              <h3 id="cardHistoryHolder"></h3>
+              <div class="card-history-meta">
+                <span id="cardHistoryIdentification"></span>
+                <span id="cardHistoryRegistration"></span>
+                <span id="cardHistoryExpedient"></span>
+                <span id="cardHistoryCode"></span>
+                <span id="cardHistoryEmail"></span>
+                <span id="cardHistoryDate"></span>
+                <span id="cardHistoryPersonDetail"></span>
+                <span id="cardHistoryStatus"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="card-history-sections">
+          <section class="credential-history-card">
+            <h4>Historial de estado</h4>
+            <ul class="credential-timeline" id="cardStatusHistory"></ul>
+          </section>
+          <section class="credential-history-card">
+            <h4>Historial de lecturas del QR</h4>
+            <ul class="credential-readings" id="cardQrReadingHistory"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <section id="individualIssueView" class="view">
       <header class="page-header">
         <div>
@@ -2694,7 +2786,7 @@ en <!DOCTYPE html>
                 <div class="channel-icon" style="background:#fff3d7">📣</div>
                 <div>
                   <h4>Alerta estándar</h4>
-                  <p>Mostrar alerta en la plataforma web.</p>
+                  <p>Mostrar una notificación móvil como modal emergente dentro de la app.</p>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="standardToggle" checked>
@@ -2790,7 +2882,6 @@ en <!DOCTYPE html>
 
           <div class="form-actions">
             <button class="btn btn-primary" id="saveNotificationBtn">Guardar configuración</button>
-            <button class="btn btn-outline-primary" id="testNotificationBtn">✈️ Enviar prueba</button>
             <button class="btn btn-light" id="clearNotificationBtn">Cancelar</button>
           </div>
         </div>
@@ -2815,13 +2906,18 @@ en <!DOCTYPE html>
             </div>
           </div>
 
-          <h4 style="font-size:11px">Vista en plataforma web</h4>
-          <div class="web-preview">
-            <div class="megaphone">📣</div>
-            <div>
-              <h4 id="webPreviewTitle">Mantenimiento programado</h4>
-              <p id="webPreviewMessage">El sistema estará en mantenimiento el domingo 25 de mayo de 8:00 p. m. a 11:00 p. m.</p>
-              <button class="btn btn-primary btn-sm">Entendido</button>
+          <h4 style="font-size:11px">Vista en dispositivo móvil (Alerta estándar)</h4>
+          <div class="phone in-app-phone">
+            <div class="notch"></div>
+            <div class="in-app-screen">
+              <div class="in-app-backdrop">
+                <div class="in-app-modal">
+                  <div class="in-app-modal-icon">📣</div>
+                  <h4 id="inAppPreviewTitle">Mantenimiento programado</h4>
+                  <p id="inAppPreviewMessage">El sistema estará en mantenimiento el domingo 25 de mayo de 8:00 p. m. a 11:00 p. m.</p>
+                  <button class="btn btn-primary btn-sm">Entendido</button>
+                </div>
+              </div>
             </div>
           </div>
         </aside>
@@ -3031,7 +3127,7 @@ en <!DOCTYPE html>
           <div class="report-kpi-icon yellow">◷</div>
           <div>
             <span>Tarjetas emitidas</span>
-            <strong id="reportPending">319</strong>
+            <strong id="reportCardsIssued">319</strong>
             <small><b class="warning-text" id="reportCardsIssuedRate">20,3 %</b> pendientes de activación</small>
           </div>
         </article>
@@ -3155,25 +3251,6 @@ en <!DOCTYPE html>
           </div>
         </article>
 
-        <article class="card report-chart-card">
-          <div class="report-card-header">
-            <div>
-              <h3>Cumplimiento operativo</h3>
-              <p>Indicadores principales del servicio.</p>
-            </div>
-          </div>
-
-          <div class="compliance-list">
-            <div class="compliance-item">
-              <div><span>Activación de tarjetas</span><strong>79,7 %</strong></div>
-              <div class="compliance-track"><div style="width:79.7%"></div></div>
-            </div>
-            <div class="compliance-item">
-              <div><span>Entrega de notificaciones</span><strong>62,5 %</strong></div>
-              <div class="compliance-track"><div style="width:62.5%"></div></div>
-            </div>
-          </div>
-        </article>
       </section>
 
       <section class="card table-card reports-table-card">
@@ -3196,9 +3273,7 @@ en <!DOCTYPE html>
                 <th>Segmento</th>
                 <th>Total</th>
                 <th>Activos / entregados</th>
-                <th>Pendientes</th>
-                <th>Incidencias</th>
-                <th>Cumplimiento</th>
+                <th>Tarjetas emitidas</th>
                 <th>Última actualización</th>
               </tr>
             </thead>
@@ -3209,8 +3284,6 @@ en <!DOCTYPE html>
                 <td>1.248</td>
                 <td>986</td>
                 <td>262</td>
-                <td>0</td>
-                <td><span class="badge success">79,0 %</span></td>
                 <td>17/07/2026 04:35 p. m.</td>
               </tr>
               <tr>
@@ -3219,8 +3292,6 @@ en <!DOCTYPE html>
                 <td>324</td>
                 <td>267</td>
                 <td>57</td>
-                <td>0</td>
-                <td><span class="badge success">82,4 %</span></td>
                 <td>17/07/2026 04:31 p. m.</td>
               </tr>
               <tr>
@@ -3228,9 +3299,7 @@ en <!DOCTYPE html>
                 <td>Todos</td>
                 <td>8</td>
                 <td>5</td>
-                <td>1</td>
-                <td>1</td>
-                <td><span class="badge warning">62,5 %</span></td>
+                <td>3</td>
                 <td>17/07/2026 04:29 p. m.</td>
               </tr>
               <tr>
@@ -3238,9 +3307,7 @@ en <!DOCTYPE html>
                 <td>Contadores</td>
                 <td>2.186</td>
                 <td>2.151</td>
-                <td>21</td>
-                <td>14</td>
-                <td><span class="badge success">98,4 %</span></td>
+                <td>35</td>
                 <td>17/07/2026 04:18 p. m.</td>
               </tr>
             </tbody>
@@ -3248,7 +3315,7 @@ en <!DOCTYPE html>
         </div>
 
         <div class="table-footer">
-          <span id="reportsRecordInfo">Mostrando 5 registros</span>
+          <span id="reportsRecordInfo">Mostrando 4 registros</span>
           <div class="reports-generated-at">Generado: <strong id="reportsGeneratedAt">17/07/2026 05:00 p. m.</strong></div>
         </div>
       </section>
@@ -3288,6 +3355,7 @@ en <!DOCTYPE html>
   /* Navegación */
   const views = {
     cards: $("cardsView"),
+    cardHistory: $("cardHistoryView"),
     individualIssue: $("individualIssueView"),
     bulkIssue: $("bulkIssueView"),
     branding: $("brandingView"),
@@ -3312,6 +3380,7 @@ en <!DOCTYPE html>
 
     const hashMap = {
       cards:"tarjetas",
+      cardHistory:"historial-tarjeta",
       individualIssue:"nueva-tarjeta",
       bulkIssue:"emision-masiva",
       branding:"branding",
@@ -3397,24 +3466,13 @@ en <!DOCTYPE html>
       searchPlaceholder:"CC, nombre o tarjeta profesional",
       tableTitle:"Solicitudes de tarjetas para contadores",
       tableSubtitle:"Resultados del módulo de persona natural.",
-      columns:[
-        ["numero","No"],
-        ["expediente","Expediente"],
-        ["solicitante","Contador"],
-        ["documento","Documento"],
-        ["matricula","Tarjeta profesional"],
-        ["correo","Correo"],
-        ["tarjeta","Tarjeta"],
-        ["fecha","Fecha"],
-        ["acciones","Acciones"]
-      ],
       rows:[
-        {id:618,numero:1,codigo:"TJM-20260709162254-441227",expediente:427524,solicitante:"Sebastian Cuencar Cardona",documento:"CC 1035441227",matricula:"TP 441227-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-09"},
-        {id:616,numero:2,codigo:"TJM-20260708094946-441229",expediente:427525,solicitante:"Laura Martínez Gómez",documento:"CC 1035441229",matricula:"TP 441229-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-08"},
-        {id:617,numero:3,codigo:"TJM-20260708103347-441228",expediente:427526,solicitante:"Andrés Felipe Ruiz",documento:"CC 1035441228",matricula:"TP 441228-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-08"},
-        {id:1,numero:4,codigo:"TARJETAS-20260617-00001",expediente:427527,solicitante:"Carolina Osorio Betancur",documento:"CC 1035160165",matricula:"TP 160165-T",correo:"carga3_96024@example.test",tarjeta:"Emitida",fecha:"2026-06-17"},
-        {id:2,numero:5,codigo:"TARJETAS-20260617-00002",expediente:427528,solicitante:"Héctor Fabio Zapata Arango",documento:"CC 1022515871",matricula:"TP 515871-T",correo:"carga2_47604@example.test",tarjeta:"Emitida",fecha:"2026-06-17"},
-        {id:3,numero:6,codigo:"TARJETAS-20260617-00003",expediente:427529,solicitante:"Manuela Rincón Valencia",documento:"CC 1074212267",matricula:"TP 421267-T",correo:"carga7_11950@example.test",tarjeta:"Cancelada",fecha:"2026-06-17"}
+        {id:618,numero:1,codigo:"TJM-20260709162254-441227",expediente:427524,tipo:"Primera vez",solicitante:"Sebastian Cuencar Cardona",documento:"CC 1035441227",matricula:"TP 441227-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-09 16:22:54"},
+        {id:616,numero:2,codigo:"TJM-20260708094946-441229",expediente:427525,tipo:"Duplicado",solicitante:"Laura Martínez Gómez",documento:"CC 1035441229",matricula:"TP 441229-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-08 09:49:46"},
+        {id:617,numero:3,codigo:"TJM-20260708103347-441228",expediente:427526,tipo:"Sustitución",solicitante:"Andrés Felipe Ruiz",documento:"CC 1035441228",matricula:"TP 441228-T",correo:"scuencar@nexura.com",tarjeta:"Activa",fecha:"2026-07-08 10:33:47"},
+        {id:1,numero:4,codigo:"TARJETAS-20260617-00001",expediente:427527,tipo:"Primera vez",solicitante:"Carolina Osorio Betancur",documento:"CC 1035160165",matricula:"TP 160165-T",correo:"carga3_96024@example.test",tarjeta:"Emitida",fecha:"2026-06-17 09:18:32"},
+        {id:2,numero:5,codigo:"TARJETAS-20260617-00002",expediente:427528,tipo:"Duplicado",solicitante:"Héctor Fabio Zapata Arango",documento:"CC 1022515871",matricula:"TP 515871-T",correo:"carga2_47604@example.test",tarjeta:"Emitida",fecha:"2026-06-17 10:45:16"},
+        {id:3,numero:6,codigo:"TARJETAS-20260617-00003",expediente:427529,tipo:"Sustitución",solicitante:"Manuela Rincón Valencia",documento:"CC 1074212267",matricula:"TP 421267-T",correo:"carga7_11950@example.test",tarjeta:"Cancelada",fecha:"2026-06-17 14:27:08"}
       ]
     },
     sociedades:{
@@ -3435,25 +3493,124 @@ en <!DOCTYPE html>
       searchPlaceholder:"NIT, razón social o registro",
       tableTitle:"Solicitudes de tarjetas para sociedades",
       tableSubtitle:"Resultados del módulo de persona jurídica.",
-      columns:[
-        ["numero","No"],
-        ["expediente","Expediente"],
-        ["razonSocial","Razón social"],
-        ["nit","NIT"],
-        ["registro","N.° registro"],
-        ["representante","Representante legal"],
-        ["tarjeta","Tarjeta"],
-        ["fecha","Fecha"],
-        ["acciones","Acciones"]
-      ],
       rows:[
-        {id:701,numero:1,codigo:"TJS-202607120001",expediente:427530,razonSocial:"Cuencar Consultores S.A.S.",nit:"901.456.789-1",registro:"SC-001458",representante:"Sebastian Cuencar Cardona",tarjeta:"Activa",fecha:"2026-07-12"},
-        {id:702,numero:2,codigo:"TJS-202607110002",expediente:427531,razonSocial:"Auditores del Valle Ltda.",nit:"900.325.741-8",registro:"SC-001459",representante:"Laura Martínez Gómez",tarjeta:"Emitida",fecha:"2026-07-11"},
-        {id:703,numero:3,codigo:"TJS-202607100003",expediente:427532,razonSocial:"Contabilidad Integral Colombia S.A.S.",nit:"901.884.210-5",registro:"SC-001460",representante:"Andrés Felipe Ruiz",tarjeta:"Emitida",fecha:"2026-07-10"},
-        {id:704,numero:4,codigo:"TJS-202607080004",expediente:427533,razonSocial:"Gestión Contable Nacional S.A.S.",nit:"900.771.624-2",registro:"SC-001442",representante:"Daniela López Pérez",tarjeta:"Cancelada",fecha:"2026-07-08"}
+        {id:701,numero:1,codigo:"TJS-202607120001",expediente:427530,tipo:"Primera vez",razonSocial:"Cuencar Consultores S.A.S.",nit:"901.456.789-1",registro:"SC-001458",resolucion:100,tarjeta:"Activa",fecha:"2026-07-12 08:35:19"},
+        {id:702,numero:2,codigo:"TJS-202607110002",expediente:427531,tipo:"Duplicado",razonSocial:"Auditores del Valle Ltda.",nit:"900.325.741-8",registro:"SC-001459",resolucion:101,tarjeta:"Emitida",fecha:"2026-07-11 11:20:43"},
+        {id:703,numero:3,codigo:"TJS-202607100003",expediente:427532,tipo:"Modificación",razonSocial:"Contabilidad Integral Colombia S.A.S.",nit:"901.884.210-5",registro:"SC-001460",resolucion:102,tarjeta:"Emitida",fecha:"2026-07-10 15:06:27"},
+        {id:704,numero:4,codigo:"TJS-202607080004",expediente:427533,tipo:"Primera vez",razonSocial:"Gestión Contable Nacional S.A.S.",nit:"900.771.624-2",registro:"SC-001442",resolucion:103,tarjeta:"Cancelada",fecha:"2026-07-08 17:42:51"}
       ]
     }
   };
+
+  const cardExcelColumns={
+    contadores:[
+      ["tarjetaProfesional","Tarjeta profesional"],
+      ["nombreCompleto","Nombre completo"],
+      ["expediente","Expediente"],
+      ["tipo","Tipo"],
+      ["fechaEmision","Fecha emisión"],
+      ["documento","Documento"],
+      ["correo","Correo"],
+      ["universidad","Universidad"],
+      ["estadoContador","Estado del contador"],
+      ["resolucion","Resolución"],
+      ["fechaEstado","Fecha del estado"],
+      ["fechaRegistro","Fecha de registro"],
+      ["fechaResolucion","Fecha de resolución"],
+      ["actaJcc","Acta JCC"],
+      ["fechaGrado","Fecha de grado"],
+      ["seccional","Seccional"],
+      ["numeroTarjeta","Número de tarjeta"]
+    ],
+    sociedades:[
+      ["expediente","Expediente"],
+      ["razonSocial","Razón social"],
+      ["nit","NIT"],
+      ["tipo","Tipo"],
+      ["fechaEmision","Fecha emisión"],
+      ["tipoSociedad","Tipo de sociedad"],
+      ["inscripcion","Inscripción"],
+      ["fechaInscripcion","Fecha de inscripción"],
+      ["estadoSociedad","Estado de la sociedad"],
+      ["resolucion","Resolución"],
+      ["fechaResolucion","Fecha de resolución"],
+      ["actaJcc","Acta JCC"],
+      ["estadoSolicitud","Estado de la solicitud"],
+      ["tipoSolicitud","Tipo de solicitud"]
+    ]
+  };
+
+  const visibleCardColumns={
+    contadores:new Set(["tarjetaProfesional","nombreCompleto","expediente","tipo","fechaEmision","documento","correo","estadoContador"]),
+    sociedades:new Set(["expediente","razonSocial","nit","tipo","fechaEmision","inscripcion","estadoSociedad","resolucion"])
+  };
+
+  function getCardExcelRow(row,moduleName=activeCardModule){
+    const index=Math.max(0,Number(row.numero)-1);
+    const emissionDate=row.fecha.slice(0,10);
+
+    if(moduleName==="contadores"){
+      const universities=[
+        "UNIVERSITARIA AGUSTINIANA - UNIAGUSTINIANA",
+        "UNIVERSIDAD NACIONAL DE COLOMBIA",
+        "PONTIFICIA UNIVERSIDAD JAVERIANA",
+        "UNIVERSIDAD DE ANTIOQUIA",
+        "UNIVERSIDAD DEL VALLE",
+        "UNIVERSIDAD LIBRE"
+      ];
+      const graduationDates=[
+        "2023-11-16 00:00:00",
+        "2022-09-23 00:00:00",
+        "2021-06-18 00:00:00",
+        "2020-12-04 00:00:00",
+        "2019-08-30 00:00:00",
+        "2018-05-25 00:00:00"
+      ];
+      const regionalOffices=["BOGOTÁ, D.C.","BOGOTÁ, D.C.","BOGOTÁ, D.C.","MEDELLÍN","CALI","PEREIRA"];
+      const statusLabels={Activa:"ACTIVO",Emitida:"EMITIDO",Cancelada:"CANCELADO",Fallecido:"FALLECIDO"};
+      const numeroTarjeta=(String(row.matricula).match(/\d+/)||[""])[0];
+
+      return {
+        tarjetaProfesional:row.matricula,
+        nombreCompleto:row.solicitante,
+        expediente:row.expediente,
+        tipo:row.tipo,
+        fechaEmision:row.fecha,
+        documento:row.documento,
+        correo:row.correo,
+        universidad:universities[index]||"UNIVERSIDAD REGISTRADA ANTE LA JCC",
+        estadoContador:statusLabels[row.tarjeta]||String(row.tarjeta).toUpperCase(),
+        resolucion:String(index+1).padStart(4,"0"),
+        fechaEstado:`${emissionDate} 11:56:05`,
+        fechaRegistro:`${emissionDate} 17:08:27`,
+        fechaResolucion:`${emissionDate} 00:00:00`,
+        actaJcc:451+index,
+        fechaGrado:graduationDates[index]||"",
+        seccional:regionalOffices[index]||"BOGOTÁ, D.C.",
+        numeroTarjeta
+      };
+    }
+
+    const societyStatusLabels={Activa:"ACTIVO",Emitida:"ACTIVO",Cancelada:"INACTIVO",Fallecido:"INACTIVO"};
+    const requestTypeCodes={"Primera vez":5,"Duplicado":6,"Modificación":7};
+    const inscripcion=Number((String(row.registro).match(/\d+/g)||[""]).join(""));
+    return {
+      expediente:row.expediente,
+      razonSocial:row.razonSocial,
+      nit:row.nit,
+      tipo:row.tipo,
+      fechaEmision:row.fecha,
+      tipoSociedad:"S",
+      inscripcion,
+      fechaInscripcion:`${emissionDate} 19:38:39`,
+      estadoSociedad:societyStatusLabels[row.tarjeta]||String(row.tarjeta).toUpperCase(),
+      resolucion:row.resolucion,
+      fechaResolucion:`${emissionDate} 00:00:00`,
+      actaJcc:61+index,
+      estadoSolicitud:17+index,
+      tipoSolicitud:requestTypeCodes[row.tipo]||""
+    };
+  }
 
   let activeCardModule="contadores";
   let cardsPage=1;
@@ -3479,22 +3636,135 @@ en <!DOCTYPE html>
 
   function getFilteredCardRows(){
     const module=cardModules[activeCardModule];
-    const query=$("cardsLocalSearch").value.trim().toLowerCase() || $("cardsSearch").value.trim().toLowerCase();
-    const status=$("cardStatus").value;
-    const from=$("cardsDateFrom").value;
-    const to=$("cardsDateTo").value;
+    const query=$("cardsLocalSearch").value.trim().toLowerCase();
+    const column=$("cardsFilterColumn").value;
+    const isDateColumn=column.startsWith("fecha");
+    const filterControl=$("cardsFilterValue");
+    const filterValue=filterControl&&!filterControl.disabled?filterControl.value.trim().toLowerCase():"";
+    const dateFrom=$("cardsFilterDateFrom")?.value||"";
+    const dateTo=$("cardsFilterDateTo")?.value||"";
 
     return module.rows.filter(row=>{
-      const matchQuery=!query||Object.values(row).some(value=>String(value).toLowerCase().includes(query));
-      const matchStatus=!status||row.tarjeta===status;
-      const matchFrom=!from||row.fecha>=from;
-      const matchTo=!to||row.fecha<=to;
-      return matchQuery&&matchStatus&&matchFrom&&matchTo;
+      const excelRow=getCardExcelRow(row);
+      const matchQuery=!query||[...Object.values(excelRow),row.tarjeta].some(value=>String(value).toLowerCase().includes(query));
+      let matchColumn=true;
+      if(column&&isDateColumn&&(dateFrom||dateTo)){
+        const rowDate=String(excelRow[column]??"").slice(0,10);
+        matchColumn=(!dateFrom||rowDate>=dateFrom)&&(!dateTo||rowDate<=dateTo);
+      }else if(column&&filterValue){
+        const isStatusColumn=column==="estadoContador"||column==="estadoSociedad";
+        const rowValue=String(isStatusColumn?row.tarjeta:excelRow[column]??"").toLowerCase();
+        matchColumn=isStatusColumn||column==="expediente"
+            ?rowValue===filterValue
+            :rowValue.includes(filterValue);
+      }
+      return matchQuery&&matchColumn;
+    });
+  }
+
+  function updateCardsFilterValue(){
+    const column=$("cardsFilterColumn").value;
+    const columnLabel=cardExcelColumns[activeCardModule].find(([key])=>key===column)?.[1]||"Valor";
+    $("cardsFilterValueLabel").textContent=columnLabel;
+
+    if(!column){
+      $("cardsFilterValueHost").innerHTML='<input class="control" id="cardsFilterValue" disabled placeholder="Seleccione una columna">';
+      return;
+    }
+
+    if(column==="estadoContador"||column==="estadoSociedad"){
+      $("cardsFilterValueHost").innerHTML=`
+        <select class="control" id="cardsFilterValue">
+          <option value="">Seleccione un estado</option>
+          <option>Activa</option>
+          <option>Cancelada</option>
+          <option>Fallecido</option>
+          <option>Emitida</option>
+        </select>`;
+      return;
+    }
+
+    if(column.startsWith("fecha")){
+      $("cardsFilterValueLabel").textContent=`Rango de ${columnLabel.toLowerCase()}`;
+      $("cardsFilterValueHost").innerHTML=`
+        <div class="cards-date-range">
+          <div>
+            <label for="cardsFilterDateFrom">Fecha inicio</label>
+            <input class="control" type="date" id="cardsFilterDateFrom">
+          </div>
+          <div>
+            <label for="cardsFilterDateTo">Fecha fin</label>
+            <input class="control" type="date" id="cardsFilterDateTo">
+          </div>
+        </div>`;
+      return;
+    }
+
+    if(column==="tipo"){
+      const options=activeCardModule==="sociedades"
+        ?["Primera vez","Duplicado","Modificación"]
+        :["Primera vez","Duplicado","Sustitución"];
+      $("cardsFilterValueHost").innerHTML=`
+        <select class="control" id="cardsFilterValue">
+          <option value="">Seleccione un tipo</option>
+          ${options.map(option=>`<option value="${option}">${option}</option>`).join("")}
+        </select>`;
+      return;
+    }
+
+    if(column==="expediente"){
+      $("cardsFilterValueHost").innerHTML='<input class="control" type="number" id="cardsFilterValue" min="0" step="1" placeholder="Ingrese el número de expediente">';
+      return;
+    }
+
+    $("cardsFilterValueHost").innerHTML=`<input class="control" id="cardsFilterValue" placeholder="Ingrese ${escapeHtml(columnLabel.toLowerCase())}">`;
+  }
+
+  function populateCardsFilterColumns(){
+    $("cardsFilterColumn").innerHTML=`
+      <option value="">Seleccione una columna</option>
+      ${cardExcelColumns[activeCardModule]
+        .map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`)
+        .join("")}`;
+    updateCardsFilterValue();
+  }
+
+  function getVisibleCardColumns(){
+    const selected=visibleCardColumns[activeCardModule];
+    return cardExcelColumns[activeCardModule].filter(([key])=>selected.has(key));
+  }
+
+  function renderCardsColumnSelector(){
+    const selected=visibleCardColumns[activeCardModule];
+    $("cardsColumnsMenu").innerHTML=`
+      <strong>Mostrar u ocultar columnas</strong>
+      ${cardExcelColumns[activeCardModule].map(([key,label])=>`
+        <label class="columns-selector-option">
+          <input type="checkbox" data-column-key="${escapeHtml(key)}" ${selected.has(key)?"checked":""}>
+          <span>${escapeHtml(label)}</span>
+        </label>`).join("")}`;
+
+    $("cardsColumnsMenu").querySelectorAll("[data-column-key]").forEach(input=>{
+      input.addEventListener("change",()=>{
+        const key=input.dataset.columnKey;
+        if(input.checked){
+          selected.add(key);
+        }else if(selected.size>1){
+          selected.delete(key);
+        }else{
+          input.checked=true;
+          showToast("Debe conservar al menos una columna visible.");
+          return;
+        }
+        cardsPage=1;
+        renderCardsTable();
+      });
     });
   }
 
   function renderCardsTable(){
     const module=cardModules[activeCardModule];
+    const visibleColumns=getVisibleCardColumns();
     const rows=getFilteredCardRows();
     const pageSize=Number($("cardsPageSize").value);
     const totalPages=Math.max(1,Math.ceil(rows.length/pageSize));
@@ -3504,38 +3774,35 @@ en <!DOCTYPE html>
     const start=(cardsPage-1)*pageSize;
     const visible=rows.slice(start,start+pageSize);
 
-    $("cardsTableHead").innerHTML=module.columns.map(([,label])=>`<th>${escapeHtml(label)}</th>`).join("");
+    $("cardsTableHead").innerHTML=`${visibleColumns.map(([,label])=>`<th>${escapeHtml(label)}</th>`).join("")}<th>Acciones</th>`;
 
     if(!visible.length){
       $("cardsTableBody").innerHTML=`
         <tr>
-          <td colspan="${module.columns.length}">
+          <td colspan="${visibleColumns.length+1}">
             <div class="empty-state">No se encontraron solicitudes con los filtros seleccionados.</div>
           </td>
         </tr>`;
     }else{
       $("cardsTableBody").innerHTML=visible.map(row=>{
-        const cells=module.columns.map(([key])=>{
-          if(key==="acciones"){
-            return `<td>
-              <div class="row-actions">
-                <button class="btn btn-outline-primary btn-sm btn-icon card-detail-btn" data-id="${row.id}" title="Ver detalle">👁</button>
-                <div class="card-actions-host">
-                  <button class="btn btn-outline-secondary btn-sm btn-icon card-actions-toggle" data-id="${row.id}" title="Más acciones" aria-haspopup="true" aria-expanded="false">⋮</button>
-                  <div class="card-actions-menu">
-                    <button type="button" class="view-card-btn" data-id="${row.id}">▣ Ver tarjeta</button>
-                  </div>
-                </div>
-              </div>
-            </td>`;
-          }
-
-          if(key==="codigo")return `<td><code>${escapeHtml(row[key])}</code></td>`;
-          if(key==="tarjeta")return `<td>${cardStatusBadge(row[key])}</td>`;
-          return `<td>${escapeHtml(row[key])}</td>`;
+        const excelRow=getCardExcelRow(row);
+        const cells=visibleColumns.map(([key])=>{
+          if(key==="estadoContador"||key==="estadoSociedad")return `<td>${cardStatusBadge(row.tarjeta)}</td>`;
+          return `<td>${escapeHtml(excelRow[key])}</td>`;
         }).join("");
 
-        return `<tr>${cells}</tr>`;
+        return `<tr>${cells}<td>
+          <div class="row-actions">
+            <button class="btn btn-outline-primary btn-sm btn-icon card-detail-btn" data-id="${row.id}" title="Ver detalle">👁</button>
+            <div class="card-actions-host">
+              <button class="btn btn-outline-secondary btn-sm btn-icon card-actions-toggle" data-id="${row.id}" title="Más acciones" aria-haspopup="true" aria-expanded="false">⋮</button>
+              <div class="card-actions-menu">
+                <button type="button" class="view-card-btn" data-id="${row.id}">▣ Ver tarjeta</button>
+                <button type="button" class="view-card-history-btn" data-id="${row.id}">◷ Historial</button>
+              </div>
+            </div>
+          </div>
+        </td></tr>`;
       }).join("");
     }
 
@@ -3590,6 +3857,10 @@ en <!DOCTYPE html>
       button.addEventListener("click",()=>openCardPreview(Number(button.dataset.id)));
     });
 
+    document.querySelectorAll(".view-card-history-btn").forEach(button=>{
+      button.addEventListener("click",()=>openCardHistory(Number(button.dataset.id)));
+    });
+
     document.querySelectorAll("#cardsView [data-action-demo]").forEach(button=>{
       button.addEventListener("click",()=>showToast(`Acción "${button.dataset.actionDemo}" disponible para conectar con el backend.`));
     });
@@ -3600,13 +3871,14 @@ en <!DOCTYPE html>
     const row=module.rows.find(item=>item.id===id);
     if(!row)return;
 
-    const moduleEntry=activeCardModule==="sociedades"
-      ?["Resolución",`Resolución ${String(row.id).padStart(4,"0")} de 2026`]
-      :["Universidad","Universidad Nacional de Colombia"];
     const detailLabels={
-      matricula:"Tarjeta profesional"
+      matricula:"Tarjeta profesional",
+      resolucion:"Resolución"
     };
-    const entries=[moduleEntry,...Object.entries(row).filter(([key])=>!["id","numero","codigo"].includes(key))];
+    const rowEntries=Object.entries(row).filter(([key])=>!["id","numero","codigo"].includes(key));
+    const entries=activeCardModule==="sociedades"
+      ?rowEntries
+      :[["Universidad","Universidad Nacional de Colombia"],...rowEntries];
     const body=`
       <div class="detail-grid">
         <div class="detail-item detail-photo-item">
@@ -3623,6 +3895,45 @@ en <!DOCTYPE html>
     openModal("Detalle",`Expediente ${row.expediente}`,body,false);
   }
 
+  function openCardHistory(id){
+    const module=cardModules[activeCardModule];
+    const row=module.rows.find(item=>item.id===id);
+    if(!row)return;
+    const isCompany=activeCardModule==="sociedades";
+    const holder=isCompany?row.razonSocial:row.solicitante;
+    const identification=isCompany?row.nit:row.documento;
+    const registration=isCompany?row.registro:row.matricula;
+    const issuedDate=new Date(row.fecha.replace(" ","T"));
+    const activeDate=new Date(issuedDate);
+    activeDate.setDate(activeDate.getDate()+1);
+    const formatDate=date=>new Intl.DateTimeFormat("es-CO",{day:"2-digit",month:"long",year:"numeric"}).format(date);
+
+    $("cardHistoryAvatar").textContent=isCompany?"🏢":"👤";
+    $("cardHistoryHolder").textContent=holder;
+    $("cardHistorySubtitle").textContent=`Historial de la credencial ${row.codigo}.`;
+    $("cardHistoryIdentification").textContent=`${isCompany?"NIT":"Identificación"}: ${identification}`;
+    $("cardHistoryRegistration").textContent=`${isCompany?"Registro":"Matrícula"}: ${registration}`;
+    $("cardHistoryExpedient").textContent=`Expediente: ${row.expediente}`;
+    $("cardHistoryCode").textContent=`Código: ${row.codigo}`;
+    $("cardHistoryEmail").textContent=`Correo: ${row.correo||"No registrado"}`;
+    $("cardHistoryDate").textContent=`Fecha emisión: ${row.fecha}`;
+    $("cardHistoryPersonDetail").textContent=isCompany
+      ?`Resolución: ${row.resolucion}`
+      :"Universidad: Universidad Nacional de Colombia";
+    $("cardHistoryStatus").innerHTML=`Estado: ${cardStatusBadge(row.tarjeta)}`;
+    $("cardStatusHistory").innerHTML=`
+      <li><strong>Emitida</strong>${formatDate(issuedDate)} 09:18:32 a. m. · Credencial generada correctamente.</li>
+      <li><strong>Activa</strong>${formatDate(activeDate)} 02:47:15 p. m. · Activada por el titular.</li>`;
+    $("cardQrReadingHistory").innerHTML=`
+      <li><strong>Verificación pública exitosa</strong>21/07/2026 10:42:16 a. m. · Dispositivo móvil</li>
+      <li><strong>Verificación pública exitosa</strong>20/07/2026 04:18:43 p. m. · Navegador web</li>
+      <li><strong>Verificación pública exitosa</strong>18/07/2026 09:06:08 a. m. · Dispositivo móvil</li>`;
+    document.querySelectorAll(".card-actions-menu.open").forEach(item=>item.classList.remove("open"));
+    showView("cardHistory");
+  }
+
+  $("cardHistoryBack").addEventListener("click",()=>showView("cards"));
+
   function openCardPreview(id){
     const module=cardModules[activeCardModule];
     const row=module.rows.find(item=>item.id===id);
@@ -3631,11 +3942,6 @@ en <!DOCTYPE html>
     const holder=isCompany?row.razonSocial:row.solicitante;
     const identification=isCompany?row.nit:row.documento;
     const registration=isCompany?row.registro:row.matricula;
-    const issuedDate=new Date(row.fecha+"T12:00:00");
-    const activeDate=new Date(issuedDate);
-    activeDate.setDate(activeDate.getDate()+1);
-    const formatDate=date=>new Intl.DateTimeFormat("es-CO",{day:"2-digit",month:"long",year:"numeric"}).format(date);
-    const qrExpiration=Math.max(5,Number(localStorage.getItem("jccQrExpirationSeconds"))||12);
     const brandingPrimary=$("brandingPrimary").value;
     const brandingSecondary=$("brandingSecondary").value;
     const brandingLogo=$("brandingPreviewLogo").src||"logo (1).png";
@@ -3655,62 +3961,45 @@ en <!DOCTYPE html>
             <p>${isCompany?"NIT":"Identificación"}: <strong>${escapeHtml(identification)}</strong></p>
             <p>${isCompany?"Registro":"Matrícula"}: <strong>${escapeHtml(registration)}</strong></p>
             <p>Estado: ${cardStatusBadge(row.tarjeta)}</p>
-            <p>${isCompany?"Representante legal":"Universidad"}: <strong>${isCompany?escapeHtml(row.representante):"Universidad Nacional de Colombia"}</strong></p>
+            <p>${isCompany?"Resolución":"Universidad"}: <strong>${isCompany?escapeHtml(row.resolucion):"Universidad Nacional de Colombia"}</strong></p>
           </div>
         </div>
         <div class="credential-qr-section">
-          <div class="credential-qr" id="credentialDynamicQr" role="img" aria-label="QR dinámico de verificación"></div>
+          <div class="credential-qr" id="credentialQr" role="img" aria-label="QR estático de verificación"></div>
           <div class="credential-qr-copy">
-            <strong>QR de verificación</strong>
-            <p>QR dinámico cifrado — se renueva en <span class="credential-qr-countdown" id="credentialQrCountdown">${qrExpiration}s</span>.</p>
             <p>Escanee el código para consultar la vigencia y los datos públicos de esta tarjeta.</p>
           </div>
         </div>
-        <div class="credential-history-grid">
-          <section class="credential-history-card">
-            <h4>Historial de estado</h4>
-            <ul class="credential-timeline">
-              <li><strong>Emitida</strong>${formatDate(issuedDate)} 09:18:32 a. m. · Credencial generada correctamente.</li>
-              <li><strong>Activa</strong>${formatDate(activeDate)} 02:47:15 p. m. · Activada por el titular.</li>
-            </ul>
-          </section>
-          <section class="credential-history-card">
-            <h4>Historial de lecturas del QR</h4>
-            <ul class="credential-readings">
-              <li><strong>Verificación pública exitosa</strong>21/07/2026 10:42 a. m. · Dispositivo móvil</li>
-              <li><strong>Verificación pública exitosa</strong>20/07/2026 04:18 p. m. · Navegador web</li>
-              <li><strong>Verificación pública exitosa</strong>18/07/2026 09:06 a. m. · Dispositivo móvil</li>
-            </ul>
-          </section>
+        <div class="credential-export-actions">
+          <button type="button" class="btn btn-primary" id="exportCredentialPdf">Exportar tarjeta</button>
         </div>
       </div>`;
     document.querySelectorAll(".card-actions-menu.open").forEach(item=>item.classList.remove("open"));
     openModal("Tarjeta digital",row.codigo,body,false);
-    let qrSeconds=qrExpiration;
-    let qrCycle=Number(row.id);
+    $("exportCredentialPdf").addEventListener("click",()=>{
+      const previousTitle=document.title;
+      const safeCode=String(row.codigo).replace(/[^a-z0-9_-]/gi,"_");
+      document.title=`tarjeta_${activeCardModule}_${safeCode}`;
+      document.body.classList.add("credential-printing");
+      window.print();
+      document.body.classList.remove("credential-printing");
+      document.title=previousTitle;
+    });
+    const qrSeed=Number(row.id);
     const renderQr=()=>{
-      const qr=$("credentialDynamicQr");
+      const qr=$("credentialQr");
       if(!qr)return;
       qr.innerHTML=Array.from({length:121},(_,index)=>{
         const x=index%11;
         const y=Math.floor(index/11);
         const finder=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);
         const finderOn=finder&&(x%2===0||y%2===0||(x%3===1&&y%3===1));
-        const dataOn=((index*17+qrCycle*13+x*y*5)%11)<5;
+        const dataOn=((index*17+qrSeed*13+x*y*5)%11)<5;
         return `<i class="${finder?finderOn?"on":"":dataOn?"on":""}"></i>`;
       }).join("");
     };
     clearInterval(window.__credentialQrTimer);
     renderQr();
-    window.__credentialQrTimer=setInterval(()=>{
-      qrSeconds--;
-      if(qrSeconds<=0){
-        qrSeconds=qrExpiration;
-        qrCycle++;
-        renderQr();
-      }
-      if($("credentialQrCountdown")) $("credentialQrCountdown").textContent=qrSeconds+"s";
-    },1000);
   }
 
   document.addEventListener("click",event=>{
@@ -3718,6 +4007,18 @@ en <!DOCTYPE html>
       document.querySelectorAll(".card-actions-menu.open").forEach(item=>item.classList.remove("open"));
       document.querySelectorAll(".card-actions-toggle").forEach(item=>item.setAttribute("aria-expanded","false"));
     }
+    if(!event.target.closest(".columns-selector-host")){
+      $("cardsColumnsMenu").classList.remove("open");
+      $("cardsColumnsToggle").setAttribute("aria-expanded","false");
+    }
+  });
+
+  $("cardsColumnsToggle").addEventListener("click",event=>{
+    event.stopPropagation();
+    const menu=$("cardsColumnsMenu");
+    const opening=!menu.classList.contains("open");
+    menu.classList.toggle("open",opening);
+    $("cardsColumnsToggle").setAttribute("aria-expanded",String(opening));
   });
 
   function activateCardModule(moduleName){
@@ -3740,13 +4041,13 @@ en <!DOCTYPE html>
     if($("summaryActive")) $("summaryActive").textContent=module.summary.active;
     if($("summaryPending")) $("summaryPending").textContent=module.summary.pending;
     if($("summarySuspended")) $("summarySuspended").textContent=module.summary.suspended;
-    $("cardsSearchLabel").textContent=module.searchLabel;
-    $("cardsSearch").placeholder=module.searchPlaceholder;
     $("cardsTableTitle").textContent=module.tableTitle;
     $("cardsTableSubtitle").textContent=module.tableSubtitle;
-    $("cardsSearch").value="";
     $("cardsLocalSearch").value="";
-    $("cardStatus").value="";
+    populateCardsFilterColumns();
+    renderCardsColumnSelector();
+    $("cardsColumnsMenu").classList.remove("open");
+    $("cardsColumnsToggle").setAttribute("aria-expanded","false");
     renderCardsTable();
   }
 
@@ -3754,7 +4055,15 @@ en <!DOCTYPE html>
     button.addEventListener("click",()=>activateCardModule(button.dataset.module));
   });
 
+  $("cardsFilterColumn").addEventListener("change",updateCardsFilterValue);
+
   $("cardsFilterBtn").addEventListener("click",()=>{
+    const dateFrom=$("cardsFilterDateFrom")?.value||"";
+    const dateTo=$("cardsFilterDateTo")?.value||"";
+    if(dateFrom&&dateTo&&dateFrom>dateTo){
+      showToast("La fecha de inicio no puede ser posterior a la fecha de fin.");
+      return;
+    }
     cardsPage=1;
     renderCardsTable();
   });
@@ -3770,17 +4079,18 @@ en <!DOCTYPE html>
   });
 
   $("exportCardsBtn").addEventListener("click",()=>{
-    const module=cardModules[activeCardModule];
     const rows=getFilteredCardRows();
     if(!rows.length){
       showToast("No hay registros para exportar con los filtros seleccionados.");
       return;
     }
-    const columns=module.columns.filter(([key])=>key!=="acciones");
     const csvValue=value=>`"${String(value??"").replaceAll('"','""')}"`;
+    const columns=cardExcelColumns[activeCardModule];
+    const exportRows=rows.map(row=>getCardExcelRow(row));
+
     const csv=[
       columns.map(([,label])=>csvValue(label)).join(";"),
-      ...rows.map(row=>columns.map(([key])=>csvValue(row[key])).join(";"))
+      ...exportRows.map(row=>columns.map(([key])=>csvValue(row[key])).join(";"))
     ].join("\r\n");
     const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob);
@@ -3891,7 +4201,7 @@ en <!DOCTYPE html>
       :(isCompany?"SOC-":"TP ")+identification.slice(-6).padStart(6,"0");
     $("individualIssueExtraLabel").textContent=isCompany?"Resolución":"Universidad";
     $("individualIssueExtraValue").textContent=isCompany
-      ?`Resolución ${String(row?.id||identification.slice(-4)).padStart(4,"0")} de 2026`
+      ?String(row?.resolucion??104)
       :"Universidad Nacional de Colombia";
     $("individualIssueResult").classList.remove("visible");
     $("individualIssuePreview").classList.add("visible");
@@ -4118,9 +4428,9 @@ en <!DOCTYPE html>
     const title=$("notificationTitle").value.trim()||"Título de la alerta";
     const message=$("notificationMessage").value.trim()||"Mensaje de la notificación";
     $("previewTitle").textContent=title;
-    $("webPreviewTitle").textContent=title;
+    $("inAppPreviewTitle").textContent=title;
     $("previewMessage").textContent=message;
-    $("webPreviewMessage").textContent=message;
+    $("inAppPreviewMessage").textContent=message;
   }
 
   $("notificationTitle").addEventListener("input",updateNotificationPreview);
@@ -4183,11 +4493,6 @@ en <!DOCTYPE html>
 
     localStorage.setItem("jccNotificationConfiguration",JSON.stringify(configuration));
     showToast("Configuración guardada correctamente.");
-  });
-
-  $("testNotificationBtn").addEventListener("click",()=>{
-    updateNotificationPreview();
-    showToast("Vista de prueba actualizada.");
   });
 
   $("clearNotificationBtn").addEventListener("click",()=>{
@@ -4395,10 +4700,10 @@ en <!DOCTYPE html>
 
   /* Reportes */
   const reportRows = [
-    ["Tarjetas digitales","Contadores",1248,986,262,0,"79,0 %","17/07/2026 04:35 p. m."],
-    ["Tarjetas digitales","Sociedades",324,267,57,0,"82,4 %","17/07/2026 04:31 p. m."],
-    ["Notificaciones","Todos",8,5,1,1,"62,5 %","17/07/2026 04:29 p. m."],
-    ["Certificados","Contadores",2186,2151,21,14,"98,4 %","17/07/2026 04:18 p. m."]
+    ["Tarjetas digitales","Contadores",1248,986,262,"17/07/2026 04:35 p. m."],
+    ["Tarjetas digitales","Sociedades",324,267,57,"17/07/2026 04:31 p. m."],
+    ["Notificaciones","Todos",8,5,3,"17/07/2026 04:29 p. m."],
+    ["Certificados","Contadores",2186,2151,35,"17/07/2026 04:18 p. m."]
   ];
 
   function formatReportDate(dateValue){
@@ -4444,34 +4749,37 @@ en <!DOCTYPE html>
 
     $("reportsPeriod").textContent=`Periodo consultado: ${formatReportDate(from)} al ${formatReportDate(to)}`;
 
-    let factor=1;
-    if(type==="cards")factor=.82;
-    if(type==="notifications")factor=.35;
-    if(segment==="accountants")factor*=.794;
-    if(segment==="companies")factor*=.206;
-    const statusFactors={
-      activa:.797,
-      cancelada:.027,
-      fallecido:.008,
-      emitida:.203,
-      entregada:.625,
-      programada:.125,
-      fallida:.125
+    const cardTotals={
+      all:{total:1572,active:1253,issued:319},
+      accountants:{total:1248,active:986,issued:262},
+      companies:{total:324,active:267,issued:57}
     };
-    if(statusFactors[status])factor*=statusFactors[status];
+    const selectedCards={...cardTotals[segment]};
+    if(type==="cards"&&status==="activa"){
+      selectedCards.total=selectedCards.active;
+      selectedCards.issued=0;
+    }else if(type==="cards"&&status==="emitida"){
+      selectedCards.total=selectedCards.issued;
+      selectedCards.active=0;
+    }else if(type==="cards"&&(status==="cancelada"||status==="fallecido")){
+      selectedCards.total=0;
+      selectedCards.active=0;
+      selectedCards.issued=0;
+    }
 
-    const total=Math.max(1,Math.round(1572*factor));
-    const active=Math.max(0,Math.round(total*.797));
-    const issued=total-active;
-    const activeRate=(active/total)*100;
-    const issuedRate=(issued/total)*100;
-    const registeredNotifications=Math.max(1,Math.round(8*Math.max(.25,factor)));
+    const {total,active,issued}=selectedCards;
+    const activeRate=total?(active/total)*100:0;
+    const issuedRate=total?(issued/total)*100:0;
+    const notificationTotals={all:8,entregada:5,programada:1,fallida:1};
+    const registeredNotifications=type==="notifications"
+      ?(notificationTotals[status]??notificationTotals.all)
+      :notificationTotals.all;
     const delivered=Math.max(0,Math.round(registeredNotifications*.625));
     const rate=registeredNotifications?((delivered/registeredNotifications)*100):0;
 
     $("reportCardsTotal").textContent=total.toLocaleString("es-CO");
     $("reportCardsActive").textContent=active.toLocaleString("es-CO");
-    $("reportPending").textContent=issued.toLocaleString("es-CO");
+    $("reportCardsIssued").textContent=issued.toLocaleString("es-CO");
     $("reportCardsActiveRate").textContent=activeRate.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
     $("reportCardsIssuedRate").textContent=issuedRate.toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
     $("reportNotifications").textContent=registeredNotifications.toLocaleString("es-CO");
@@ -4481,7 +4789,7 @@ en <!DOCTYPE html>
     const chartValues=[active,0,0,issued];
     statusRows.forEach((row,index)=>{
       const value=chartValues[index];
-      row.querySelector(".chart-fill").style.width=((value/total)*100)+"%";
+      row.querySelector(".chart-fill").style.width=(total?(value/total)*100:0)+"%";
       row.querySelector("strong").textContent=value.toLocaleString("es-CO");
     });
 
@@ -4508,7 +4816,7 @@ en <!DOCTYPE html>
   }
 
   function exportReportsCSV(){
-    const headers=["Módulo","Segmento","Total","Activos o entregados","Pendientes","Incidencias","Cumplimiento","Última actualización"];
+    const headers=["Módulo","Segmento","Total","Activos o entregados","Tarjetas emitidas","Última actualización"];
     const csv=[headers,...reportRows]
       .map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(","))
       .join("\n");
@@ -4544,7 +4852,7 @@ en <!DOCTYPE html>
       $("notificationType").value=data.alerta?.tipo||"Informativa";
       $("audience").value=data.alerta?.audiencia||"Todos";
       $("pushToggle").checked=data.canales?.includes("Push");
-      $("standardToggle").checked=data.canales?.includes("Alerta estándar");
+      $("standardToggle").checked=data.canales?.includes("Alerta estándar")||data.canales?.includes("In-App Notification");
       $("internalToggle").checked=data.canales?.includes("Notificación interna");
       $("sendDate").value=data.programacion?.fecha||$("sendDate").value;
       $("sendTime").value=data.programacion?.hora||"09:00";
